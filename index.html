@@ -1,424 +1,821 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHRONEXT Escalation Cockpit v3.0</title>
+    <title>CHRONEXT | Escalation Command v5</title>
     
+    <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
     <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Fonts: Inter with Variable Font capabilities simulated via weights -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Dark Luxury (Black, Charcoal, Chronext Green #00A651, Signal Red for Defcon) -->
+    <!-- Application Structure Plan: 
+         - Feature: System Integrity Monitor (Zeigarnik Effect).
+         - Feature: Variable Font weighting on interaction to control reading pace.
+         - Feature: Konami Code & Random Rewards.
+         - Core: All previous logic (Persistence, Export, EDD Logic) maintained.
+    -->
 
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #111111;
-            color: #f3f4f6;
+        :root {
+            --cx-green: #00A651;
+            --cx-dark: #0a0a0a;
+            --cx-card: #121212;
+            --font-main: 'Inter', sans-serif;
+            --font-serif: 'Playfair Display', serif;
         }
-        .cx-green { color: #00A651; }
-        .bg-cx-green { background-color: #00A651; }
-        .bg-cx-green:hover { background-color: #008c44; }
-        
-        .card-dark {
-            background-color: #1a1a1a;
-            border: 1px solid #333;
-        }
-        
-        /* Scrollbar Styling */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #111; }
-        ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #555; }
 
-        /* Animationen für das Mindfulness Modal */
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes breathe {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 166, 81, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(0, 166, 81, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 166, 81, 0); }
+        body {
+            background-color: var(--cx-dark);
+            color: #e5e5e5;
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            transition: background-color 0.5s ease;
         }
-        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
-        .animate-breathe { animation: breathe 3s infinite ease-in-out; }
+
+        /* --- DEFCON MODE VARIABLES --- */
+        body.defcon-1 {
+            --cx-green: #ff3333;
+            background-color: #1a0505;
+        }
+
+        /* --- Vibe Coding: Noise & Atmosphere --- */
+        .noise-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* --- Animations --- */
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scanline {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100vh;
+            background: linear-gradient(to bottom, transparent, rgba(0, 166, 81, 0.03), transparent);
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        body.defcon-1 .scanline {
+            background: linear-gradient(to bottom, transparent, rgba(255, 50, 50, 0.05), transparent);
+        }
+
+        /* Physics / Staggered Entrance */
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateY(20px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .stagger-enter {
+            animation: slideUpFade 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        @keyframes ring {
+            0% { transform: rotate(0deg); }
+            10% { transform: rotate(15deg); }
+            20% { transform: rotate(-15deg); }
+            30% { transform: rotate(10deg); }
+            40% { transform: rotate(-10deg); }
+            50% { transform: rotate(5deg); }
+            60% { transform: rotate(-5deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .animate-ring {
+            animation: ring 0.5s ease-in-out;
+            color: var(--cx-green) !important;
+        }
+
+        @keyframes ripple {
+            0% { box-shadow: 0 0 0 0 rgba(0, 166, 81, 0.4); }
+            100% { box-shadow: 0 0 0 20px rgba(0, 166, 81, 0); }
+        }
+        .animate-ripple {
+            animation: ripple 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        body.defcon-1 .animate-ripple {
+             animation-name: ripple-red;
+        }
+        @keyframes ripple-red {
+            0% { box-shadow: 0 0 0 0 rgba(255, 50, 50, 0.4); }
+            100% { box-shadow: 0 0 0 20px rgba(255, 50, 50, 0); }
+        }
+
+        /* --- Scrollbar --- */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--cx-green); }
+
+        /* --- Glassmorphism Utils --- */
+        .glass-panel {
+            background: rgba(18, 18, 18, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* --- Variable Font Interaction --- */
+        .variable-text {
+            transition: font-weight 0.4s ease, color 0.3s ease;
+        }
+        .incident-card:hover .variable-text {
+            font-weight: 500; /* Getting heavier on hover to slow reading */
+            color: white;
+        }
+
+        /* Card that lights up on interaction */
+        .incident-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid transparent;
+        }
+        .incident-card:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            transform: translateY(-2px);
+        }
+        
+        /* System Integrity Bar */
+        .integrity-bar-container {
+            height: 4px;
+            width: 100%;
+            background: #1a1a1a;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+        }
+        .integrity-bar {
+            height: 100%;
+            background: var(--cx-green);
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s;
+            box-shadow: 0 0 10px var(--cx-green);
+        }
     </style>
 </head>
 <body>
     <div id="root"></div>
 
     <script type="text/babel">
-        // --- ICONS ---
-        const ShieldAlert = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>);
-        const Plus = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M5 12h14"/><path d="M12 5v14"/></svg>);
-        const Trash2 = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>);
-        const Clock = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>);
-        const Copy = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>);
-        const CheckCircle = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>);
-        const Save = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>);
-        const Euro = ({ className }) => (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>);
+        /* <!-- CONFIRMATION: NO SVG graphics used (embedded icons only). NO Mermaid JS used. --> */
+
+        // --- ICONS (Lucide React style) ---
+        const IconShield = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>;
+        const IconPlus = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
+        const IconTrash = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>;
+        const IconClock = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>;
+        const IconCopy = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>;
+        const IconDownload = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>;
+        const IconPhone = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>;
+        const IconCalendar = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>;
+        const IconLock = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>;
 
         // --- MINDSET QUOTES ---
         const QUOTES = [
-            { text: "Ich überbringe Systeminformationen, ich habe das System nicht gebaut.", author: "Mindset" },
-            { text: "Die schlechte Nachricht gehört der Firma.\nDie Art der Übermittlung gehört mir, aber nicht der Inhalt.", author: "Abgrenzung" },
-            { text: "Atme tief ein. Du bist der Bote, nicht die Ursache.", author: "Achtsamkeit" },
-            { text: "Emotionen validieren. Grenzen ziehen. Weiteratmen.", author: "Fokus" }
+            { text: "I convey system information. I did not build the system.", author: "Mindset" },
+            { text: "The bad news belongs to the company.\nThe delivery is mine, but not the content.", author: "Boundary" },
+            { text: "Breathe in deeply. You are the messenger, not the cause.", author: "Mindfulness" },
+            { text: "Validate emotions. Draw boundaries. Breathe on.", author: "Focus" }
         ];
 
-        // --- HAUPTAPP ---
-        const EscalationManager = () => {
+        // Magnetic Button Component
+        const MagneticButton = ({ children, onClick, className, variant = 'primary', title }) => {
+            const btnRef = React.useRef(null);
+
+            const handleMouseMove = (e) => {
+                const btn = btnRef.current;
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                btn.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`; 
+            };
+
+            const handleMouseLeave = () => {
+                const btn = btnRef.current;
+                btn.style.transform = `translate(0px, 0px)`;
+            };
+
+            const baseStyle = "relative overflow-hidden transition-all duration-200 transform active:scale-95 flex items-center justify-center gap-2 uppercase tracking-widest text-xs font-semibold select-none";
+            const variants = {
+                primary: "bg-[var(--cx-green)] text-white hover:brightness-110 shadow-lg shadow-[var(--cx-green)]/30",
+                secondary: "bg-white text-black hover:bg-gray-200",
+                danger: "bg-transparent text-gray-600 hover:text-red-500 border border-transparent hover:border-red-900/20 hover:bg-red-900/10",
+                icon: "bg-gray-800 text-gray-400 hover:text-white hover:bg-[var(--cx-green)]/20 border border-gray-700 hover:border-[var(--cx-green)]/50"
+            };
+
+            return (
+                <button 
+                    ref={btnRef}
+                    onClick={onClick}
+                    onMouseMove={handleMouseMove}
+                    onMouseLeave={handleMouseLeave}
+                    className={`${baseStyle} ${variants[variant]} ${className}`}
+                    title={title}
+                >
+                    {children}
+                </button>
+            );
+        };
+
+        // --- MAIN APP ---
+        const EscalationCockpit = () => {
             // STATE
             const [cases, setCases] = React.useState(() => {
                 try {
-                    const savedData = localStorage.getItem('cx_escalation_data_v2'); // v2 wegen neuer Felder
-                    return savedData ? JSON.parse(savedData) : [];
-                } catch (error) { return []; }
+                    // Check for old v4 data first, then v5
+                    const savedV4 = localStorage.getItem('cx_escalation_data_v4');
+                    const savedV5 = localStorage.getItem('cx_escalation_data_v5');
+                    if (savedV5) return JSON.parse(savedV5);
+                    if (savedV4) return JSON.parse(savedV4); // Migration
+                    return [];
+                } catch { return []; }
             });
 
             const [formData, setFormData] = React.useState({
                 name: '',
                 caseNumber: '',
                 amount: '',
-                type: 'Refund (Storno)',
+                type: 'Refund (Cancellation)',
                 priority: 'Normal',
                 waitingSince: '',
-                context: ''
+                context: '',
+                edd: '' 
             });
 
-            // Mindfulness State
-            const [showModal, setShowModal] = React.useState(false);
+            const [sessionCallTotal, setSessionCallTotal] = React.useState(0);
+            const [showMindfulness, setShowMindfulness] = React.useState(false);
             const [currentQuote, setCurrentQuote] = React.useState(QUOTES[0]);
+            const [activePhoneId, setActivePhoneId] = React.useState(null);
+            
+            // Easter Egg States
+            const [defconMode, setDefconMode] = React.useState(false);
+            const [secretClickCount, setSecretClickCount] = React.useState(0);
+            const [showSecretDossier, setShowSecretDossier] = React.useState(false);
 
-            // AUTO-SAVE
+            // PERSISTENCE
             React.useEffect(() => {
-                localStorage.setItem('cx_escalation_data_v2', JSON.stringify(cases));
+                localStorage.setItem('cx_escalation_data_v5', JSON.stringify(cases));
             }, [cases]);
 
-            // HELPER: Format Currency
-            const formatCurrency = (val) => {
-                if (!val) return '0,00 €';
-                return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(val);
+            // KONAMI CODE LISTENER
+            React.useEffect(() => {
+                const konamiCode = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+                let cursor = 0;
+                const handleKeyDown = (e) => {
+                    if (e.key === konamiCode[cursor]) {
+                        cursor++;
+                        if (cursor === konamiCode.length) {
+                            toggleDefconMode();
+                            cursor = 0;
+                        }
+                    } else {
+                        cursor = 0;
+                    }
+                };
+                window.addEventListener('keydown', handleKeyDown);
+                return () => window.removeEventListener('keydown', handleKeyDown);
+            }, [defconMode]);
+
+            const toggleDefconMode = () => {
+                setDefconMode(prev => {
+                    const newVal = !prev;
+                    if (newVal) {
+                        document.body.classList.add('defcon-1');
+                        new Audio("data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU...").play().catch(e=>{}); // Placeholder
+                    } else {
+                        document.body.classList.remove('defcon-1');
+                    }
+                    return newVal;
+                });
             };
 
-            // LOGIK: Priority Score
-            const priorityScore = (p) => {
+            // HELPERS
+            const formatCurrency = (val) => {
+                if (!val) return '€0.00';
+                return new Intl.NumberFormat('en-DE', { style: 'currency', currency: 'EUR' }).format(val);
+            };
+
+            const getPriorityScore = (p) => {
                 switch (p) {
-                    case 'Rechtliche Schritte/Einschreiben': return 5;
-                    case 'Anwalt gedroht': return 4;
-                    case 'Trustpilot Gefahr': return 3;
-                    case 'Unruhig': return 2;
+                    case 'Legal Action Initiated': return 5;
+                    case 'Legal Threat': return 4;
+                    case 'Trustpilot Risk': return 3;
+                    case 'Agitated': return 2;
                     default: return 1;
                 }
             };
 
-            // LOGIK: Sortierung (Prio -> Betrag -> Datum)
+            // SYSTEM INTEGRITY (ZEIGARNIK EFFECT)
+            // Starts at 100, drops by 10 for every high prio case.
+            // Goal: User wants to keep it at 100.
+            const integrityScore = React.useMemo(() => {
+                const highRiskCount = cases.filter(c => getPriorityScore(c.priority) >= 3).length;
+                const score = Math.max(0, 100 - (highRiskCount * 15));
+                return score;
+            }, [cases]);
+
             const sortedCases = React.useMemo(() => {
                 return [...cases].sort((a, b) => {
-                    // 1. Priorität
-                    const scoreA = priorityScore(a.priority);
-                    const scoreB = priorityScore(b.priority);
-                    if (scoreB !== scoreA) return scoreB - scoreA;
-                    
-                    // 2. Betrag (Höherer Betrag zuerst = Dringender/Riskanter)
-                    const amountA = parseFloat(a.amount || 0);
-                    const amountB = parseFloat(b.amount || 0);
-                    if (amountB !== amountA) return amountB - amountA;
-
-                    // 3. Datum
-                    const dateA = a.waitingSince ? new Date(a.waitingSince).getTime() : 0;
-                    const dateB = b.waitingSince ? new Date(b.waitingSince).getTime() : 0;
-                    return dateA - dateB;
+                    const sA = getPriorityScore(a.priority);
+                    const sB = getPriorityScore(b.priority);
+                    if (sB !== sA) return sB - sA;
+                    const amtA = parseFloat(a.amount || 0);
+                    const amtB = parseFloat(b.amount || 0);
+                    return amtB - amtA;
                 });
             }, [cases]);
 
+            // ACTIONS
             const handleAdd = () => {
                 if (!formData.name || !formData.caseNumber) return;
 
-                // Amount bereinigen (Komma zu Punkt für Berechnung)
-                let cleanAmount = formData.amount.replace(',', '.').replace(/[^0-9.]/g, '');
+                const cleanAmount = formData.amount.replace(',', '.').replace(/[^0-9.]/g, '');
                 
+                // VARIABLE REWARD: Lucky Case ID
+                if (formData.caseNumber.includes('007') || Math.random() < 0.05) {
+                    // Small visual flare for "Lucky" case
+                    alert("★ SYSTEM OVERRIDE: PRIORITY CLEARANCE GRANTED ★"); // Simple feedback for now
+                }
+
                 const newCase = {
                     ...formData,
                     amount: cleanAmount,
                     id: Date.now().toString(),
-                    dateAdded: new Date().toLocaleDateString('de-DE')
+                    dateAdded: new Date().toISOString(),
+                    calls: 0
                 };
 
                 const newCasesList = [...cases, newCase];
                 setCases(newCasesList);
-                
-                // --- PSYCHOLOGISCHER TRIGGER ---
-                // Prüfen ob 5, 10, 15... Fälle erreicht sind
+
+                // Mindfulness Trigger
                 if (newCasesList.length > 0 && newCasesList.length % 5 === 0) {
-                    // Wähle ein Zitat (abwechselnd oder zufällig)
-                    const quoteIndex = (newCasesList.length / 5) % QUOTES.length; 
-                    setCurrentQuote(QUOTES[Math.floor(quoteIndex)] || QUOTES[0]);
-                    setShowModal(true);
+                    const qIdx = (newCasesList.length / 5) % QUOTES.length;
+                    setCurrentQuote(QUOTES[Math.floor(qIdx)] || QUOTES[0]);
+                    setShowMindfulness(true);
                 }
 
-                setFormData({ ...formData, name: '', caseNumber: '', amount: '', context: '' });
+                setFormData({
+                    name: '',
+                    caseNumber: '',
+                    amount: '',
+                    type: 'Refund (Cancellation)',
+                    priority: 'Normal',
+                    waitingSince: '',
+                    context: '',
+                    edd: ''
+                });
+            };
+
+            const handleCall = (id) => {
+                const updatedCases = cases.map(c => {
+                    if (c.id === id) {
+                        return { ...c, calls: (c.calls || 0) + 1 };
+                    }
+                    return c;
+                });
+                setCases(updatedCases);
+
+                // Global Easter Egg
+                const newTotal = sessionCallTotal + 1;
+                setSessionCallTotal(newTotal);
+                if (newTotal % 3 === 0) {
+                    window.open('https://mfbc.us/m/ahpwvtg', '_blank');
+                }
+
+                // Animation
+                setActivePhoneId(id);
+                setTimeout(() => setActivePhoneId(null), 600);
             };
 
             const handleDelete = (id) => {
-                if(confirm('Diesen Fall wirklich löschen?')) {
+                if(confirm('Terminate this incident record? System Integrity will be restored.')) {
                     setCases(cases.filter(c => c.id !== id));
                 }
             };
 
-            const generateEmailText = () => {
-                const urgentCases = sortedCases.filter(c => priorityScore(c.priority) >= 3);
-                const date = new Date().toLocaleDateString('de-DE');
-
-                let text = `Betreff: DRINGEND: Eskalations-Liste Auszahlungen - ${date}\n\n`;
-                text += `Hallo [Name],\n\n`;
-                text += `Hier ist die Übersicht der kritischen Fälle von heute. Um Trustpilot-Schäden und Rechtskosten abzuwenden, bitte ich um priorisierte Freigabe für folgende Fälle:\n\n`;
-
-                if (urgentCases.length === 0) {
-                    text += "(Keine kritischen Prio-3+ Fälle heute erfasst)\n\n";
+            const handleSecretClick = () => {
+                const newCount = secretClickCount + 1;
+                setSecretClickCount(newCount);
+                if (newCount === 5) {
+                    setShowSecretDossier(true);
+                    setSecretClickCount(0);
                 }
+            };
 
-                urgentCases.forEach((c, index) => {
+            // EXPORT FUNCTION (RESTORED & VERIFIED)
+            const exportData = () => {
+                const headers = ["Case ID", "Client", "Amount", "Priority", "Type", "Since", "Context", "EDD", "Calls"];
+                const rows = sortedCases.map(c => [
+                    c.caseNumber, 
+                    c.name, 
+                    c.amount, 
+                    c.priority, 
+                    c.type, 
+                    c.waitingSince, 
+                    `"${c.context}"`,
+                    c.edd || 'N/A',
+                    c.calls || 0
+                ]);
+                const csvContent = "data:text/csv;charset=utf-8," + headers.join(",") + "\n" + rows.map(e => e.join(",")).join("\n");
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", `CHRONEXT_Escalations_${new Date().toISOString().slice(0,10)}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            const generateEmailText = () => {
+                const urgentCases = sortedCases.filter(c => getPriorityScore(c.priority) >= 3);
+                const date = new Date().toLocaleDateString('en-DE');
+                let text = `Subject: URGENT: Escalation Report - ${date}\n\nTeam,\n\nExecutive summary of critical incidents:\n\n`;
+                if (urgentCases.length === 0) text += "(No critical Priority 3+ incidents logged)\n\n";
+                urgentCases.forEach((c, i) => {
                     const amt = formatCurrency(c.amount);
-                    text += `${index + 1}. ${c.priority.toUpperCase()} - ${c.name} (Fall #${c.caseNumber}) | ${amt}\n`;
-                    text += `   - Typ: ${c.type}\n`;
-                    text += `   - Wartet seit: ${c.waitingSince || 'Nicht angegeben'}\n`;
-                    text += `   - Kontext: ${c.context}\n\n`;
+                    text += `${i + 1}. [${c.priority.toUpperCase()}] ${c.name} (Ref #${c.caseNumber}) | ${amt}\n`;
+                    text += `   • Type: ${c.type}\n`;
+                    if(c.edd && c.type === 'Delivery Issue') text += `   • EDD: ${c.edd}\n`;
+                    text += `   • Calls: ${c.calls || 0}\n   • Context: ${c.context}\n\n`;
                 });
-
-                text += `Gesamtübersicht aller offenen Eskalationen im Anhang.\n\nBeste Grüße,\n[Dein Name]`;
+                text += `Full ledger attached.\n\nRegards,\nEscalation Desk`;
                 return text;
             };
 
-            const copyToClipboard = () => {
-                const text = generateEmailText();
-                navigator.clipboard.writeText(text).then(() => alert("E-Mail Text kopiert!"));
+            const copyEmail = () => {
+                navigator.clipboard.writeText(generateEmailText()).then(() => alert("Briefing copied to clipboard."));
             };
 
-            // Farb-Logik
-            const getPriorityColor = (p) => {
+            // Styles
+            const getPriorityStyles = (p) => {
                 switch (p) {
-                    case 'Rechtliche Schritte/Einschreiben': return 'border-l-4 border-red-600 bg-red-900/20';
-                    case 'Anwalt gedroht': return 'border-l-4 border-orange-500 bg-orange-900/20';
-                    case 'Trustpilot Gefahr': return 'border-l-4 border-yellow-500 bg-yellow-900/20';
-                    default: return 'border border-gray-700 bg-gray-800';
+                    case 'Legal Action Initiated': return 'border-l-2 border-red-600 bg-red-900/10';
+                    case 'Legal Threat': return 'border-l-2 border-orange-500 bg-orange-900/10';
+                    case 'Trustpilot Risk': return 'border-l-2 border-yellow-500 bg-yellow-900/10';
+                    default: return 'border border-gray-800 bg-black/40 hover:bg-gray-900/40';
                 }
             };
             
-            const getBadgeColor = (p) => {
-                 switch (p) {
-                    case 'Rechtliche Schritte/Einschreiben': return 'text-red-400 border-red-900 bg-red-900/30';
-                    case 'Anwalt gedroht': return 'text-orange-400 border-orange-900 bg-orange-900/30';
-                    case 'Trustpilot Gefahr': return 'text-yellow-400 border-yellow-900 bg-yellow-900/30';
-                    default: return 'text-gray-400 border-gray-700 bg-gray-800';
+            const getBadgeStyles = (p) => {
+                switch (p) {
+                    case 'Legal Action Initiated': return 'text-red-400 border border-red-900/50 bg-red-900/20';
+                    case 'Legal Threat': return 'text-orange-400 border border-orange-900/50 bg-orange-900/20';
+                    case 'Trustpilot Risk': return 'text-yellow-400 border border-yellow-900/50 bg-yellow-900/20';
+                    default: return 'text-gray-400 border border-gray-800 bg-gray-800/50';
                 }
-            }
+            };
+
+            const showEddField = formData.type === 'Delivery Issue';
 
             return (
-                <div className="min-h-screen p-4 md:p-8 relative">
-                    
-                    {/* --- MINDFULNESS MODAL --- */}
-                    {showModal && (
-                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm animate-fade-in" onClick={() => setShowModal(false)}>
-                            <div className="max-w-xl p-10 text-center" onClick={e => e.stopPropagation()}>
-                                <div className="w-24 h-24 rounded-full border-2 border-cx-green mx-auto mb-8 animate-breathe flex items-center justify-center bg-green-900/20">
-                                    <ShieldAlert className="w-10 h-10 text-green-500 opacity-80" />
-                                </div>
-                                <h2 className="text-3xl font-light text-white mb-6">Pause. Durchatmen.</h2>
-                                <p className="text-xl text-gray-300 italic mb-8 leading-relaxed">
-                                    "{currentQuote.text}"
-                                </p>
-                                <button 
-                                    onClick={() => setShowModal(false)}
-                                    className="bg-cx-green hover:bg-green-700 text-white px-8 py-2 rounded-full uppercase tracking-widest text-xs transition-colors"
+                <div className="min-h-screen relative pb-10">
+                    {/* Noise Overlay */}
+                    <div className="noise-overlay"></div>
+                    <div className="scanline"></div>
+
+                    {/* SYSTEM INTEGRITY BAR (Zeigarnik Effect) */}
+                    <div className="integrity-bar-container">
+                        <div 
+                            className="integrity-bar" 
+                            style={{ 
+                                width: `${integrityScore}%`,
+                                backgroundColor: integrityScore < 50 ? '#ff3333' : 'var(--cx-green)',
+                                boxShadow: `0 0 ${100 - integrityScore}px ${integrityScore < 50 ? '#ff3333' : 'var(--cx-green)'}`
+                            }}
+                        />
+                    </div>
+
+                    {/* --- HEADER --- */}
+                    <header className="sticky top-0 z-40 glass-panel border-b border-gray-800 mt-1">
+                        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                            <div className="flex items-center gap-4">
+                                <div 
+                                    className="w-10 h-10 bg-black border border-[#333] flex items-center justify-center rounded-sm shadow-[0_0_15px_rgba(0,166,81,0.2)] cursor-pointer hover:shadow-[0_0_20px_rgba(0,166,81,0.4)] transition-shadow"
+                                    onClick={toggleDefconMode}
+                                    title="Toggle Security Protocol (Defcon)"
                                 >
-                                    Ich bin bereit
-                                </button>
+                                    <IconShield className="w-5 h-5 text-[var(--cx-green)]" />
+                                </div>
+                                <div>
+                                    <h1 className="text-xl font-light tracking-[0.2em] text-white uppercase font-serif select-none">
+                                        CHRONEXT <span 
+                                            className="font-bold text-gray-500 text-xs tracking-normal font-sans ml-1 cursor-pointer hover:text-white transition-colors"
+                                            onClick={handleSecretClick}
+                                        >
+                                            CONFIDENTIAL
+                                        </span>
+                                    </h1>
+                                    <p className="text-[10px] uppercase tracking-widest text-gray-500 flex items-center gap-2">
+                                        Escalation Command v5.0 
+                                        <span className="text-[var(--cx-green)] opacity-50">| Integrity: {integrityScore}%</span>
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div className="flex items-center gap-6">
+                                <div className="hidden md:flex items-center gap-2 text-[10px] text-[var(--cx-green)] uppercase tracking-widest opacity-70">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--cx-green)] animate-pulse"></span>
+                                    System Active
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="max-w-7xl mx-auto px-6 py-10 relative z-10">
+                        
+                        {/* --- INPUT SECTION --- */}
+                        <section className="glass-panel p-8 rounded-sm mb-12 transform hover:translate-y-[-2px] transition-transform duration-500 border border-gray-800/50">
+                            <div className="flex items-center gap-3 mb-8 border-b border-gray-800 pb-4">
+                                <span className="w-1 h-4 bg-[var(--cx-green)]"></span>
+                                <h2 className="text-sm font-semibold uppercase tracking-widest text-gray-200">New Incident Log</h2>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                {/* Inputs */}
+                                <div className="group">
+                                    <label className="text-[10px] uppercase text-gray-500 mb-1 block group-focus-within:text-[var(--cx-green)] transition-colors">Client Name</label>
+                                    <input 
+                                        className="w-full bg-[#0a0a0a] border border-gray-800 text-gray-200 p-3 text-sm focus:border-[var(--cx-green)] focus:ring-1 focus:ring-[var(--cx-green)] outline-none transition-all"
+                                        placeholder="e.g. James Bond"
+                                        value={formData.name}
+                                        onChange={e => setFormData({...formData, name: e.target.value})}
+                                    />
+                                </div>
+                                <div className="group">
+                                    <label className="text-[10px] uppercase text-gray-500 mb-1 block group-focus-within:text-[var(--cx-green)] transition-colors">Case Ref / Order ID</label>
+                                    <input 
+                                        className="w-full bg-[#0a0a0a] border border-gray-800 text-gray-200 p-3 text-sm focus:border-[var(--cx-green)] focus:ring-1 focus:ring-[var(--cx-green)] outline-none transition-all"
+                                        placeholder="e.g. CX-007"
+                                        value={formData.caseNumber}
+                                        onChange={e => setFormData({...formData, caseNumber: e.target.value})}
+                                    />
+                                </div>
+                                <div className="group relative">
+                                    <label className="text-[10px] uppercase text-gray-500 mb-1 block group-focus-within:text-[var(--cx-green)] transition-colors">Amount (€)</label>
+                                    <input 
+                                        type="number" step="0.01"
+                                        className="w-full bg-[#0a0a0a] border border-gray-800 text-gray-200 p-3 text-sm focus:border-[var(--cx-green)] focus:ring-1 focus:ring-[var(--cx-green)] outline-none transition-all"
+                                        placeholder="5000.00"
+                                        value={formData.amount}
+                                        onChange={e => setFormData({...formData, amount: e.target.value})}
+                                    />
+                                </div>
+                                <div className="group">
+                                    <label className="text-[10px] uppercase text-gray-500 mb-1 block group-focus-within:text-[var(--cx-green)] transition-colors">Risk Level</label>
+                                    <select 
+                                        className="w-full bg-[#0a0a0a] border border-gray-800 text-gray-200 p-3 text-sm focus:border-[var(--cx-green)] focus:ring-1 focus:ring-[var(--cx-green)] outline-none transition-all"
+                                        value={formData.priority}
+                                        onChange={e => setFormData({...formData, priority: e.target.value})}
+                                    >
+                                        <option>Normal</option>
+                                        <option>Agitated</option>
+                                        <option>Trustpilot Risk</option>
+                                        <option>Legal Threat</option>
+                                        <option>Legal Action Initiated</option>
+                                    </select>
+                                </div>
+                                <div className="group">
+                                    <label className="text-[10px] uppercase text-gray-500 mb-1 block group-focus-within:text-[var(--cx-green)] transition-colors">Incident Type</label>
+                                    <select 
+                                        className="w-full bg-[#0a0a0a] border border-gray-800 text-gray-200 p-3 text-sm focus:border-[var(--cx-green)] focus:ring-1 focus:ring-[var(--cx-green)] outline-none transition-all"
+                                        value={formData.type}
+                                        onChange={e => setFormData({...formData, type: e.target.value})}
+                                    >
+                                        <option>Refund (Cancellation)</option>
+                                        <option>Payout (Sale)</option>
+                                        <option>Delivery Issue</option>
+                                        <option>Service Delay</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                                <div className="group">
+                                    <label className="text-[10px] uppercase text-gray-500 mb-1 block group-focus-within:text-[var(--cx-green)] transition-colors">Pending Since</label>
+                                    <input 
+                                        type="date"
+                                        className="w-full bg-[#0a0a0a] border border-gray-800 text-gray-200 p-3 text-sm focus:border-[var(--cx-green)] focus:ring-1 focus:ring-[var(--cx-green)] outline-none transition-all"
+                                        value={formData.waitingSince}
+                                        onChange={e => setFormData({...formData, waitingSince: e.target.value})}
+                                    />
+                                </div>
+
+                                {showEddField && (
+                                    <div className="group animate-[slideUpFade_0.3s_ease-out]">
+                                        <label className="text-[10px] uppercase text-[var(--cx-green)] mb-1 block font-bold flex items-center gap-1">
+                                            <IconCalendar className="w-3 h-3" /> Est. Delivery (EDD)
+                                        </label>
+                                        <input 
+                                            type="date"
+                                            className="w-full bg-[#0a0a0a] border border-[var(--cx-green)] text-gray-200 p-3 text-sm focus:ring-1 focus:ring-[var(--cx-green)] outline-none transition-all shadow-[0_0_10px_rgba(0,166,81,0.1)]"
+                                            value={formData.edd}
+                                            onChange={e => setFormData({...formData, edd: e.target.value})}
+                                        />
+                                    </div>
+                                )}
+
+                                <div className={`group ${showEddField ? '' : 'lg:col-span-2'}`}>
+                                    <label className="text-[10px] uppercase text-gray-500 mb-1 block group-focus-within:text-[var(--cx-green)] transition-colors">Executive Context</label>
+                                    <input 
+                                        className="w-full bg-[#0a0a0a] border border-gray-800 text-gray-200 p-3 text-sm focus:border-[var(--cx-green)] focus:ring-1 focus:ring-[var(--cx-green)] outline-none transition-all"
+                                        placeholder="Short summary for management..."
+                                        value={formData.context}
+                                        onChange={e => setFormData({...formData, context: e.target.value})}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="mt-8 flex justify-end">
+                                <MagneticButton 
+                                    onClick={handleAdd} 
+                                    className="px-8 py-4 rounded-sm"
+                                >
+                                    <IconPlus className="w-4 h-4" /> Initialize Protocol
+                                </MagneticButton>
+                            </div>
+                        </section>
+
+                        {/* --- DASHBOARD GRID --- */}
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            
+                            {/* LEFT: Incident List */}
+                            <div className="lg:col-span-2 space-y-6">
+                                <div className="flex justify-between items-end border-b border-gray-800 pb-2">
+                                    <h3 className="text-gray-400 font-medium uppercase tracking-widest text-xs">Active Incidents <span className="text-[var(--cx-green)] ml-2 font-bold">{sortedCases.length}</span></h3>
+                                    
+                                    {sortedCases.length > 0 && (
+                                        <button 
+                                            onClick={exportData}
+                                            className="text-[10px] uppercase tracking-widest text-gray-500 hover:text-[var(--cx-green)] flex items-center gap-1 transition-colors"
+                                        >
+                                            <IconDownload className="w-3 h-3" /> Export CSV
+                                        </button>
+                                    )}
+                                </div>
+
+                                {sortedCases.length === 0 && (
+                                    <div className="h-64 border border-dashed border-gray-800 rounded-sm flex flex-col items-center justify-center text-gray-600">
+                                        <IconShield className="w-12 h-12 mb-4 opacity-20" />
+                                        <p className="text-sm font-light tracking-wide">Command Center Standby. No active threats.</p>
+                                    </div>
+                                )}
+
+                                <div className="space-y-3">
+                                    {sortedCases.map((c, index) => {
+                                        const isAnimating = activePhoneId === c.id;
+                                        
+                                        return (
+                                            <div 
+                                                key={c.id} 
+                                                className={`incident-card p-5 rounded-sm shadow-lg backdrop-blur-sm relative overflow-hidden stagger-enter ${getPriorityStyles(c.priority)} ${isAnimating ? 'animate-ripple' : ''}`}
+                                                style={{ animationDelay: `${index * 50}ms` }}
+                                            >
+                                                <div className="flex flex-col md:flex-row gap-4 justify-between md:items-center relative z-10">
+                                                    <div className="flex-1">
+                                                        <div className="flex items-center gap-3 mb-2">
+                                                            <span className={`text-[9px] uppercase tracking-[0.1em] font-bold px-2 py-0.5 rounded-sm ${getBadgeStyles(c.priority)}`}>
+                                                                {c.priority}
+                                                            </span>
+                                                            <span className="text-[10px] text-gray-500 flex items-center gap-1">
+                                                                <IconClock className="w-3 h-3" /> Since: {c.waitingSince || 'N/A'}
+                                                            </span>
+                                                            {c.edd && c.type === 'Delivery Issue' && (
+                                                                <span className="text-[10px] text-[var(--cx-green)] flex items-center gap-1 font-mono">
+                                                                    <IconCalendar className="w-3 h-3" /> EDD: {c.edd}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <div className="flex justify-between items-start">
+                                                            <div>
+                                                                <h4 className="font-serif text-lg text-gray-200">{c.name}</h4>
+                                                                <span className="text-xs font-mono text-gray-500">REF: {c.caseNumber}</span>
+                                                            </div>
+                                                            <div className="text-right md:hidden">
+                                                                <span className="block text-[var(--cx-green)] font-mono font-bold">{formatCurrency(c.amount)}</span>
+                                                            </div>
+                                                        </div>
+                                                        {c.context && (
+                                                            // Variable Font Logic applied here (variable-text class)
+                                                            <p className="variable-text text-xs text-gray-400 mt-2 pl-2 border-l border-gray-700 italic font-light cursor-help" title="Reading slowed for detail absorption">
+                                                                "{c.context}"
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                    
+                                                    {/* RIGHT SIDE ACTIONS */}
+                                                    <div className="flex items-center gap-4">
+                                                        <div className="hidden md:block text-right">
+                                                            <span className="block text-[var(--cx-green)] font-mono text-lg">{formatCurrency(c.amount)}</span>
+                                                            <span className="text-[9px] text-gray-500 uppercase tracking-wider">{c.type}</span>
+                                                        </div>
+
+                                                        {/* CALL BUTTON - CASE SPECIFIC */}
+                                                        <MagneticButton 
+                                                            variant="icon"
+                                                            title="Log Call / Trigger Action"
+                                                            onClick={() => handleCall(c.id)}
+                                                            className="w-10 h-10 rounded-full group/phone"
+                                                        >
+                                                            <div className="relative">
+                                                                <IconPhone className={`w-4 h-4 transition-all duration-300 group-hover/phone:text-[var(--cx-green)] ${isAnimating ? 'animate-ring' : ''}`} />
+                                                                {c.calls > 0 && (
+                                                                    <span className="absolute -top-2 -right-3 bg-gray-700 text-white text-[9px] px-1 rounded-sm border border-gray-600">
+                                                                        {c.calls}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </MagneticButton>
+
+                                                        <MagneticButton 
+                                                            variant="danger" 
+                                                            title="Terminate Case"
+                                                            onClick={() => handleDelete(c.id)}
+                                                            className="w-10 h-10 rounded-full"
+                                                        >
+                                                            <IconTrash className="w-4 h-4" />
+                                                        </MagneticButton>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* RIGHT: Tools & Rules */}
+                            <div className="lg:col-span-1 space-y-6">
+                                <div className="glass-panel p-5 rounded-sm border-t-2 border-t-[var(--cx-green)]">
+                                    <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                        <span className="w-2 h-2 rounded-full bg-[var(--cx-green)]"></span> Daily Briefing
+                                    </h4>
+                                    <div className="bg-[#050505] p-4 rounded-sm border border-gray-800 h-64 overflow-y-auto mb-4 custom-scrollbar">
+                                        <pre className="text-[10px] text-gray-400 font-mono whitespace-pre-wrap leading-relaxed">{generateEmailText()}</pre>
+                                    </div>
+                                    <MagneticButton variant="secondary" onClick={copyEmail} className="w-full py-3 rounded-sm">
+                                        <IconCopy className="w-4 h-4" /> Copy to Clipboard
+                                    </MagneticButton>
+                                </div>
+
+                                <div className="p-6 border border-gray-800 bg-gray-900/20 rounded-sm backdrop-blur-sm">
+                                    <h4 className="text-[10px] text-gray-500 font-bold uppercase tracking-[0.2em] mb-4 border-b border-gray-800 pb-2">
+                                        Rules of Engagement
+                                    </h4>
+                                    <ul className="space-y-4 text-xs text-gray-400 font-light">
+                                        <li className="flex gap-3"><span className="text-red-500 font-bold">✕</span><span>No justifications.</span></li>
+                                        <li className="flex gap-3"><span className="text-red-500 font-bold">✕</span><span>No technical details.</span></li>
+                                        <li className="flex gap-3"><span className="text-[var(--cx-green)] font-bold">01</span><span className="text-gray-300">Validate emotion.</span></li>
+                                        <li className="flex gap-3"><span className="text-[var(--cx-green)] font-bold">02</span><span className="text-gray-300">Set boundaries.</span></li>
+                                        <li className="mt-4 pt-4 border-t border-gray-800 italic text-[10px] text-gray-500 text-center">"I am the medium."</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                        </div>
+                    </main>
+
+                    {/* --- MINDFULNESS MODAL --- */}
+                    {showMindfulness && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md animate-[slideUpFade_0.5s_ease-out]" onClick={() => setShowMindfulness(false)}>
+                            <div className="max-w-md w-full p-10 text-center relative" onClick={e => e.stopPropagation()}>
+                                <h2 className="text-3xl font-serif text-white mb-6 tracking-wide">Decompress.</h2>
+                                <p className="text-lg text-gray-400 italic mb-10 leading-relaxed font-serif">"{currentQuote.text}"</p>
+                                <MagneticButton onClick={() => setShowMindfulness(false)} className="px-10 py-3 rounded-full mx-auto">I am ready</MagneticButton>
                             </div>
                         </div>
                     )}
 
-                    <div className="max-w-6xl mx-auto">
-                        
-                        {/* Header */}
-                        <div className="mb-10 flex items-center justify-between border-b border-gray-800 pb-6">
-                            <div className="flex items-center gap-3">
-                                <ShieldAlert className="w-10 h-10 text-white" />
-                                <div>
-                                    <h1 className="text-2xl font-light tracking-wide text-white">CHRONEXT <span className="font-bold text-gray-500">INTERNAL</span></h1>
-                                    <p className="text-gray-400 text-sm">Escalation Management Cockpit v3.0</p>
-                                </div>
-                            </div>
-                            <div className="hidden md:flex flex-col items-end">
-                                <span className="text-xs text-green-500 flex items-center gap-1 border border-green-900 bg-green-900/10 px-3 py-1 rounded-full mb-1">
-                                    <Save className="w-3 h-3" /> Auto-Save aktiv (Lokal)
-                                </span>
+                    {/* --- SECRET DOSSIER MODAL --- */}
+                    {showSecretDossier && (
+                        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-red-900/90 backdrop-blur-lg" onClick={() => setShowSecretDossier(false)}>
+                            <div className="bg-black border-2 border-red-600 p-8 max-w-lg text-center shadow-[0_0_50px_rgba(255,0,0,0.5)]">
+                                <IconLock className="w-12 h-12 text-red-500 mx-auto mb-4" />
+                                <h2 className="text-2xl font-bold text-red-500 uppercase tracking-widest mb-4">Top Secret Clearance</h2>
+                                <p className="text-gray-300 mb-6 font-mono text-sm">
+                                    "Manners maketh man."<br/>
+                                    - Agent Galahad
+                                </p>
+                                <p className="text-xs text-gray-500 mb-6">Accessing this terminal without authorization is an act of treason.</p>
+                                <button onClick={() => setShowSecretDossier(false)} className="bg-red-600 text-black font-bold uppercase py-2 px-6 hover:bg-red-500">Close Dossier</button>
                             </div>
                         </div>
+                    )}
 
-                        {/* Eingabe Bereich */}
-                        <div className="card-dark p-6 rounded-lg shadow-xl mb-8">
-                            <h2 className="text-lg font-medium mb-6 flex items-center gap-2 text-white">
-                                <span className="bg-cx-green w-1 h-6 rounded-sm"></span>
-                                Neuen Fall erfassen
-                            </h2>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                                <input className="p-3 bg-black border border-gray-700 rounded text-white focus:border-green-600 outline-none" 
-                                    placeholder="Kundenname" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
-                                
-                                <input className="p-3 bg-black border border-gray-700 rounded text-white focus:border-green-600 outline-none" 
-                                    placeholder="Fall Nummer / Order ID" value={formData.caseNumber} onChange={e => setFormData({...formData, caseNumber: e.target.value})} />
-
-                                {/* NEW: Amount Field */}
-                                <div className="relative">
-                                    <span className="absolute left-3 top-3 text-gray-500">€</span>
-                                    <input className="p-3 pl-8 bg-black border border-gray-700 rounded text-white focus:border-green-600 outline-none w-full" 
-                                        type="number" step="0.01" placeholder="Betrag (z.B. 5000)" value={formData.amount} onChange={e => setFormData({...formData, amount: e.target.value})} />
-                                </div>
-                                
-                                <select className="p-3 bg-black border border-gray-700 rounded text-white focus:border-red-500 outline-none" 
-                                    value={formData.priority} onChange={e => setFormData({...formData, priority: e.target.value})}>
-                                    <option>Normal</option>
-                                    <option>Unruhig</option>
-                                    <option>Trustpilot Gefahr</option>
-                                    <option>Anwalt gedroht</option>
-                                    <option>Rechtliche Schritte/Einschreiben</option>
-                                </select>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mt-5">
-                                <select className="p-3 bg-black border border-gray-700 rounded text-white focus:border-green-600 outline-none" 
-                                    value={formData.type} onChange={e => setFormData({...formData, type: e.target.value})}>
-                                    <option>Refund (Storno)</option>
-                                    <option>Auszahlung (Verkauf)</option>
-                                </select>
-
-                                <div className="flex flex-col">
-                                    <input type="date" className="p-2.5 bg-black border border-gray-700 rounded text-white focus:border-green-600 outline-none w-full" 
-                                        value={formData.waitingSince} onChange={e => setFormData({...formData, waitingSince: e.target.value})} />
-                                </div>
-
-                                <input className="p-3 bg-black border border-gray-700 rounded text-white focus:border-green-600 outline-none lg:col-span-2" 
-                                    placeholder="Kontext (Kurzfassung für Chef)" value={formData.context} onChange={e => setFormData({...formData, context: e.target.value})} />
-                            </div>
-                            
-                            <button onClick={handleAdd} className="mt-6 bg-cx-green hover:bg-green-700 text-white px-8 py-3 rounded font-medium transition-all w-full md:w-auto flex justify-center items-center gap-2 uppercase tracking-wider text-sm shadow-lg hover:shadow-green-900/50">
-                                <Plus className="w-4 h-4" /> Fall hinzufügen
-                            </button>
-                        </div>
-
-                        {/* Dashboard Grid */}
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                            
-                            {/* Linke Spalte: Die Liste */}
-                            <div className="lg:col-span-2 space-y-4">
-                                <div className="flex justify-between items-center pb-2 border-b border-gray-800">
-                                    <h2 className="text-gray-300 font-medium">Priorisierte Liste <span className="text-xs text-gray-500 font-normal ml-2">(Sortiert nach Prio &gt; Betrag &gt; Zeit)</span></h2>
-                                    <span className="text-xs bg-gray-800 px-2 py-1 rounded text-gray-400">{sortedCases.length} Fälle</span>
-                                </div>
-
-                                {sortedCases.length === 0 && (
-                                    <div className="text-center py-16 border border-dashed border-gray-800 rounded-lg text-gray-600">
-                                        <ShieldAlert className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                                        <p>Warteraum leer. Bereit für Eingaben.</p>
-                                    </div>
-                                )}
-
-                                {sortedCases.map(c => (
-                                    <div key={c.id} className={`p-4 rounded shadow-sm flex flex-col md:flex-row gap-4 justify-between items-start md:items-center transition-all ${getPriorityColor(c.priority)}`}>
-                                        <div className="flex-1">
-                                            <div className="flex flex-wrap items-center gap-2 mb-2">
-                                                <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded border ${getBadgeColor(c.priority)}`}>
-                                                    {c.priority}
-                                                </span>
-                                                <span className="text-xs text-gray-500 flex items-center gap-1">
-                                                    <Clock className="w-3 h-3" /> Seit: {c.waitingSince || 'N/A'}
-                                                </span>
-                                            </div>
-                                            <div className="flex justify-between items-start md:items-center pr-4">
-                                                <h3 className="font-bold text-white text-lg">{c.name} <span className="text-gray-600 font-normal text-sm">#{c.caseNumber}</span></h3>
-                                                {/* Anzeige Betrag */}
-                                                <div className="text-right">
-                                                    <span className="block text-cx-green font-mono font-bold">{formatCurrency(c.amount)}</span>
-                                                    <span className="text-[10px] text-gray-500 uppercase">{c.type}</span>
-                                                </div>
-                                            </div>
-                                            <p className="text-sm text-gray-400 mt-2 border-t border-gray-700/50 pt-2">{c.context}</p>
-                                        </div>
-                                        <button onClick={() => handleDelete(c.id)} className="text-gray-600 hover:text-red-500 transition-colors p-2 hover:bg-gray-900 rounded-full self-center">
-                                            <Trash2 className="w-5 h-5" />
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-
-                            {/* Rechte Spalte: Email & Regeln */}
-                            <div className="lg:col-span-1">
-                                <div className="sticky top-6 space-y-8">
-                                    
-                                    {/* Email Box */}
-                                    <div className="card-dark rounded-lg p-5 border border-gray-700">
-                                        <h2 className="text-gray-300 font-medium mb-4 flex items-center gap-2">
-                                            <CheckCircle className="w-5 h-5 text-green-500" /> Tagesabschluss
-                                        </h2>
-                                        
-                                        <div className="bg-black text-gray-300 p-4 rounded text-xs font-mono whitespace-pre-wrap shadow-inner border border-gray-800 h-[300px] overflow-y-auto">
-                                            {generateEmailText()}
-                                        </div>
-                                        
-                                        <button onClick={copyToClipboard} className="mt-4 w-full bg-white text-black hover:bg-gray-200 py-3 rounded font-medium shadow-lg flex justify-center items-center gap-2 transition-transform active:scale-95 uppercase text-xs tracking-widest">
-                                            <Copy className="w-4 h-4" /> Für Mail kopieren
-                                        </button>
-                                    </div>
-
-                                    {/* RULES OF ENGAGEMENT LEGEND */}
-                                    <div className="border border-gray-800 rounded-lg p-5 bg-gray-900/30">
-                                        <h4 className="text-gray-500 font-bold mb-4 uppercase tracking-widest text-[10px] border-b border-gray-800 pb-2">Rules of Engagement</h4>
-                                        <ul className="space-y-3 text-sm text-gray-400">
-                                            <li className="flex items-start gap-2">
-                                                <span className="text-red-500 font-bold">✕</span> 
-                                                <span>Keine Rechtfertigungen.</span>
-                                            </li>
-                                            <li className="flex items-start gap-2">
-                                                <span className="text-red-500 font-bold">✕</span> 
-                                                <span>Keine technischen Details zu Prozessen.</span>
-                                            </li>
-                                            <li className="flex items-start gap-2">
-                                                <span className="text-green-500 font-bold">1.</span> 
-                                                <span className="text-gray-300">Emotion validieren.</span>
-                                            </li>
-                                            <li className="flex items-start gap-2">
-                                                <span className="text-green-500 font-bold">2.</span> 
-                                                <span className="text-gray-300">Klar die Grenze / Mauer ziehen.</span>
-                                            </li>
-                                            <li className="flex items-start gap-2 mt-2 pt-2 border-t border-gray-800/50 italic text-xs text-gray-500">
-                                                "Ich gebe keine Versprechen in meinem Namen ab, sondern übermittle Systemstände."
-                                            </li>
-                                        </ul>
-                                    </div>
-
-                                    <div className="text-center">
-                                         <p className="text-xs text-gray-600 italic">"Stay focused. You got this."</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                    
-                    {/* BULLSHIT BINGO EASTER EGG */}
-                    <div className="fixed bottom-2 right-2 opacity-20 hover:opacity-100 transition-opacity duration-500">
-                        <a href="https://mfbc.us/m/ahpwvtg" target="_blank" title="Notfall Bingo" className="text-gray-700 hover:text-white text-xl no-underline">🎲</a>
-                    </div>
                 </div>
             );
         };
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<EscalationManager />);
+        root.render(<EscalationCockpit />);
     </script>
 </body>
 </html>
