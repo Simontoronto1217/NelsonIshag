@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHRONEXT | Quality Doctrine v8</title>
+    <title>CHRONEXT | Sovereign Command v10</title>
     
     <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -19,8 +19,7 @@
             --cx-green: #00A651;
             --cx-gold: #D4AF37;
             --cx-dark: #050505;
-            --cx-glass: rgba(12, 12, 12, 0.92);
-            --cx-danger: #ff3333;
+            --cx-glass: rgba(12, 12, 12, 0.94);
             --cx-rot: #8b0000;
             --font-ui: 'Inter', sans-serif;
             --font-lux: 'Playfair Display', serif;
@@ -32,47 +31,58 @@
             color: #e5e5e5;
             font-family: var(--font-ui);
             overflow-x: hidden;
-            transition: background-color 0.5s ease;
+            transition: background-color 0.8s ease;
         }
 
-        /* --- DYNAMIC LIABILITY VIGNETTE --- */
-        /* This overlay becomes more opaque red based on total liability amount */
-        .liability-vignette {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5;
-            background: radial-gradient(circle, transparent 50%, var(--vignette-color, transparent) 100%);
-            opacity: 0.6; transition: all 1s ease;
+        /* --- PRESENTATION MODE (BOARDROOM PROTOCOL) --- */
+        body.presentation-mode {
+            --cx-glass: rgba(5, 5, 5, 0.98); /* Darker, cleaner glass */
+        }
+        
+        /* Smooth hiding for tools in presentation mode */
+        .operational-tool {
+            transition: opacity 0.8s ease, transform 0.8s ease, max-height 0.8s ease;
+            opacity: 1;
+            max-height: 1000px;
+            transform: translateY(0);
+            overflow: hidden;
+        }
+        
+        body.presentation-mode .operational-tool {
+            opacity: 0;
+            max-height: 0;
+            transform: translateY(-20px);
+            pointer-events: none;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
         }
 
-        /* --- DEFCON MODE --- */
-        body.defcon-1 {
-            --cx-green: var(--cx-danger);
-            --cx-gold: #ff6b6b;
-            background-color: #1a0505;
+        /* Center the list in presentation mode */
+        .main-grid {
+            transition: all 0.8s ease;
+        }
+        body.presentation-mode .main-grid {
+            display: flex;
+            flex-direction: column;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* Pulse effect when entering mode */
+        @keyframes mode-switch-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+            50% { box-shadow: 0 0 100px 20px rgba(212, 175, 55, 0.1); }
+            100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+        }
+        .mode-pulse {
+            animation: mode-switch-pulse 1.5s ease-out;
         }
 
-        /* --- PROTOCOL ZERO VIOLATION (Stagnation > 90 Days) --- */
-        @keyframes decay-flicker {
-            0% { opacity: 1; border-color: var(--cx-rot); }
-            50% { opacity: 0.8; border-color: #ff0000; box-shadow: 0 0 10px rgba(255,0,0,0.2); }
-            100% { opacity: 1; border-color: var(--cx-rot); }
-        }
-        .quality-breach-card {
-            border-left: 2px solid var(--cx-rot) !important;
-            background: linear-gradient(90deg, rgba(50,0,0,0.2), transparent) !important;
-            animation: decay-flicker 2s infinite alternate;
-        }
-        .quality-breach-card h3 {
-            color: #ff6b6b !important;
-            text-decoration: line-through;
-            text-decoration-color: var(--cx-rot);
-            text-decoration-thickness: 2px;
-        }
-
-        /* --- SAPPHIRE GLASS UI --- */
+        /* --- SAPPHIRE UI --- */
         .sapphire-panel {
             background: var(--cx-glass);
             backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.08);
             box-shadow: 0 10px 40px -10px rgba(0,0,0,0.8);
             position: relative;
@@ -81,55 +91,89 @@
         .sapphire-panel::before {
             content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
             background: linear-gradient(90deg, transparent, var(--cx-gold), transparent);
-            opacity: 0.3;
+            opacity: 0.4;
+        }
+
+        /* --- IMPACT ANIMATIONS (The Crash) --- */
+        @keyframes crash-shake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-5px, 5px) rotate(-2deg); }
+            20% { transform: translate(5px, -5px) rotate(2deg); }
+            30% { transform: translate(-3px, 3px) rotate(0deg); }
+            40% { transform: translate(3px, -3px) rotate(1deg); }
+            50% { transform: translate(-1px, 1px) rotate(-1deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        .logo-crash {
+            animation: crash-shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+            color: #ff3333 !important; 
+        }
+
+        @keyframes fall-and-fade {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(150px) rotate(360deg); opacity: 0; }
+        }
+        .currency-particle {
+            position: absolute;
+            color: var(--cx-gold);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            pointer-events: none;
+            animation: fall-and-fade 1.2s ease-out forwards;
+            top: 50px;
+            z-index: 999;
+        }
+
+        /* --- TOXIC ASSET (Stagnation > 90 Days) --- */
+        @keyframes toxicity {
+            0% { box-shadow: inset 0 0 0 rgba(139, 0, 0, 0); border-color: #333; }
+            50% { box-shadow: inset 0 0 30px rgba(139, 0, 0, 0.3); border-color: var(--cx-rot); }
+            100% { box-shadow: inset 0 0 0 rgba(139, 0, 0, 0); border-color: #333; }
+        }
+        .toxic-asset {
+            animation: toxicity 3s infinite;
+            border-left: 3px solid var(--cx-rot) !important;
+        }
+        .toxic-asset h3 {
+            text-decoration: line-through;
+            text-decoration-color: var(--cx-rot);
+            opacity: 0.6;
         }
 
         /* --- TIME WARP ANOMALY --- */
-        @keyframes glitch-skew {
-            0% { transform: skew(0deg); }
-            20% { transform: skew(-10deg); filter: invert(1); }
-            40% { transform: skew(10deg); filter: invert(0); }
-            60% { transform: skew(-5deg); filter: invert(1); }
-            80% { transform: skew(5deg); filter: invert(0); }
-            100% { transform: skew(0deg); }
+        @keyframes glitch-heavy {
+            0% { clip-path: inset(40% 0 61% 0); transform: translate(-2px, 2px); }
+            20% { clip-path: inset(92% 0 1% 0); transform: translate(2px, -2px); }
+            100% { clip-path: inset(58% 0 43% 0); transform: translate(2px, -2px); }
         }
         .anomaly-active {
-            animation: glitch-skew 0.4s infinite;
-            filter: contrast(2) hue-rotate(90deg);
+            animation: glitch-heavy 0.2s infinite;
+            filter: invert(1) hue-rotate(180deg);
         }
         .anomaly-overlay {
             position: fixed; inset: 0; background: black; z-index: 9999;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             mix-blend-mode: exclusion; pointer-events: none;
         }
-        
-        /* --- ANIMATIONS --- */
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .stagger-enter { animation: slideUp 0.5s ease-out forwards; }
-        
-        @keyframes ring { 
-            0%, 100% { transform: rotate(0); } 
-            10%, 30%, 50%, 70%, 90% { transform: rotate(-5deg); } 
-            20%, 40%, 60%, 80% { transform: rotate(5deg); } 
-        }
-        .ringing { animation: ring 0.5s linear; color: var(--cx-gold) !important; }
 
-        /* --- SCROLLBAR --- */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #050505; }
-        ::-webkit-scrollbar-thumb { background: #333; border: 1px solid #000; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--cx-gold); }
-
+        /* --- UTILS --- */
+        .power-track { position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: #111; z-index: 100; }
+        .power-fill { height: 100%; background: linear-gradient(90deg, var(--cx-green), var(--cx-gold)); box-shadow: 0 0 15px var(--cx-green); transition: width 1s ease; }
+        
+        .incident-card { border-left: 2px solid transparent; transition: all 0.3s ease; }
+        .incident-card:hover { border-left-color: var(--cx-gold); background: rgba(255,255,255,0.03); transform: translateX(4px); }
+        
         /* Variable Font Simulation */
         .variable-text { font-weight: 300; transition: font-weight 0.4s ease; }
-        .incident-card:hover .variable-text { font-weight: 500; color: white; }
+        .incident-card:hover .variable-text { font-weight: 600; color: white; letter-spacing: 0.01em; }
 
-        .incident-card {
-            border-left: 2px solid transparent; transition: all 0.3s ease;
-        }
-        .incident-card:hover {
-            border-left-color: var(--cx-gold); background: rgba(255,255,255,0.03); transform: translateX(4px);
-        }
+        @keyframes ring { 0%, 100% { transform: rotate(0); } 10%, 30%, 50%, 70%, 90% { transform: rotate(-5deg); } 20%, 40%, 60%, 80% { transform: rotate(5deg); } }
+        .ringing { animation: ring 0.5s linear; color: var(--cx-gold) !important; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #333; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--cx-gold); }
     </style>
 </head>
 <body>
@@ -147,7 +191,6 @@
         const IconLock = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>;
         const IconTrash = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>;
         const IconEdit = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>;
-        const IconClose = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>;
 
         // --- MINDSET QUOTES ---
         const QUOTES = [
@@ -190,108 +233,108 @@
             // STATE
             const [cases, setCases] = React.useState(() => {
                 try {
-                    // MIGRATION LOGIC: Restore from any version
-                    const v6 = localStorage.getItem('cx_escalation_data_v6');
-                    if (v6) return JSON.parse(v6);
-                    const v5 = localStorage.getItem('cx_escalation_data_v5');
-                    if (v5) return JSON.parse(v5);
-                    const v4 = localStorage.getItem('cx_escalation_data_v4');
-                    if (v4) return JSON.parse(v4);
+                    // MIGRATION LOGIC v10 (Covers v4-v9 data structures)
+                    const v10 = localStorage.getItem('cx_escalation_data_v10');
+                    if (v10) return JSON.parse(v10);
+                    
+                    const v9 = localStorage.getItem('cx_escalation_data_v9') || localStorage.getItem('cx_escalation_data_v6'); 
+                    if (v9) return JSON.parse(v9);
+                    
                     return [];
                 } catch { return []; }
             });
 
-            // EDITING STATE
+            // APP STATES
             const [editingId, setEditingId] = React.useState(null);
             const [editFormData, setEditFormData] = React.useState(null);
-
             const [formData, setFormData] = React.useState({
                 name: '', caseNumber: '', amount: '',
                 type: 'Refund (Cancellation)', priority: 'Normal',
                 waitingSince: '', context: '', edd: ''
             });
 
-            // VISUALS
+            // VISUALS & LOGIC STATES
             const [showMindfulness, setShowMindfulness] = React.useState(false);
             const [currentQuote, setCurrentQuote] = React.useState(QUOTES[0]);
             const [activePhoneId, setActivePhoneId] = React.useState(null);
             const [anomalyActive, setAnomalyActive] = React.useState(false);
-            const [defconMode, setDefconMode] = React.useState(false);
-            const [sessionCallTotal, setSessionCallTotal] = React.useState(0);
+            const [impactActive, setImpactActive] = React.useState(false);
+            const [presentationMode, setPresentationMode] = React.useState(false); // KONAMI TRIGGER
             const [secretClickCount, setSecretClickCount] = React.useState(0);
             const [showSecretDossier, setShowSecretDossier] = React.useState(false);
+            const [sessionCallTotal, setSessionCallTotal] = React.useState(0);
 
             // PERSISTENCE
             React.useEffect(() => {
-                localStorage.setItem('cx_escalation_data_v6', JSON.stringify(cases));
+                localStorage.setItem('cx_escalation_data_v10', JSON.stringify(cases));
             }, [cases]);
 
-            // KONAMI CODE
+            // KONAMI CODE LISTENER
             React.useEffect(() => {
                 const code = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
                 let idx = 0;
                 const onKey = (e) => {
                     if(e.key === code[idx]) {
                         idx++;
-                        if(idx === code.length) { setDefconMode(p => !p); idx = 0; }
+                        if(idx === code.length) { 
+                            setPresentationMode(prev => !prev); 
+                            idx = 0; 
+                        }
                     } else idx = 0;
                 };
                 window.addEventListener('keydown', onKey);
                 return () => window.removeEventListener('keydown', onKey);
             }, []);
 
-            // DEFCON VISUALS
+            // PRESENTATION MODE CLASS HANDLING
             React.useEffect(() => {
-                document.body.className = defconMode ? 'defcon-1' : '';
-            }, [defconMode]);
+                document.body.className = presentationMode ? 'presentation-mode' : '';
+            }, [presentationMode]);
 
-            // CALCULATE METRICS
-            const { liabilityExposure, hasQualityBreach } = React.useMemo(() => {
+            // METRICS
+            const { liabilityExposure, powerReserve } = React.useMemo(() => {
                 let total = 0;
-                let breach = false;
+                let riskCount = 0;
                 cases.forEach(c => {
                     total += parseFloat(c.amount || 0);
-                    // Check for quality breach (>90 days)
-                    if(c.waitingSince) {
-                        const days = Math.ceil(Math.abs(new Date() - new Date(c.waitingSince)) / (86400000));
-                        if (days > 90) breach = true;
-                    }
+                    if(['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority)) riskCount++;
                 });
-                return { liabilityExposure: total, hasQualityBreach: breach };
+                return { 
+                    liabilityExposure: total,
+                    powerReserve: Math.max(0, 100 - (riskCount * 15))
+                };
             }, [cases]);
 
-            // VIGNETTE EFFECT CALCULATION (Visual Damage)
-            const vignetteColor = React.useMemo(() => {
-                // Base is transparent. As liability goes up, it turns redder and more opaque.
-                // Cap at 100k for max effect for visual demo
-                const intensity = Math.min(liabilityExposure / 100000, 0.8); 
-                return `rgba(139, 0, 0, ${intensity})`; 
-            }, [liabilityExposure]);
-
-            // HELPERS
             const formatEUR = (val) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(val);
 
-            // TRIGGER TIME WARP
-            const triggerAnomaly = () => {
+            // TRIGGERS
+            const triggerTimeWarp = () => {
                 setAnomalyActive(true);
                 setTimeout(() => setAnomalyActive(false), 3000);
+            };
+
+            const triggerBrandImpact = () => {
+                setImpactActive(true);
+                setTimeout(() => setImpactActive(false), 1000);
             };
 
             const handleAdd = () => {
                 if (!formData.name || !formData.caseNumber) return;
                 const cleanAmt = formData.amount.replace(',', '.').replace(/[^0-9.]/g, '');
 
-                // TIME WARP CHECK (> 60 Days + Delivery)
                 if(formData.type === 'Delivery Issue' && formData.waitingSince) {
                     const days = Math.ceil(Math.abs(new Date() - new Date(formData.waitingSince)) / (86400000));
-                    if(days > 60) triggerAnomaly();
+                    if(days > 60) triggerTimeWarp();
+                }
+
+                if(['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(formData.priority)) {
+                    triggerBrandImpact();
                 }
 
                 const newCase = { ...formData, amount: cleanAmt, id: Date.now().toString(), dateAdded: new Date().toISOString(), calls: 0 };
                 const updated = [...cases, newCase];
                 setCases(updated);
 
-                // MINDFULNESS (Every 5)
                 if(updated.length > 0 && updated.length % 5 === 0) {
                     setCurrentQuote(QUOTES[Math.floor(Math.random() * QUOTES.length)]);
                     setShowMindfulness(true);
@@ -300,19 +343,12 @@
                 setFormData({ name: '', caseNumber: '', amount: '', type: 'Refund (Cancellation)', priority: 'Normal', waitingSince: '', context: '', edd: '' });
             };
 
-            // EDIT HANDLERS
-            const startEdit = (c) => {
-                setEditingId(c.id);
-                setEditFormData({...c});
-            };
-
+            const startEdit = (c) => { setEditingId(c.id); setEditFormData({...c}); };
             const saveEdit = () => {
                 if(!editFormData) return;
                 const cleanAmt = String(editFormData.amount).replace(',', '.').replace(/[^0-9.]/g, '');
-                
                 setCases(cases.map(c => c.id === editingId ? { ...editFormData, amount: cleanAmt } : c));
                 setEditingId(null);
-                setEditFormData(null);
             };
 
             const handleCall = (id) => {
@@ -320,8 +356,6 @@
                 setSessionCallTotal(p => p + 1);
                 setActivePhoneId(id);
                 setTimeout(() => setActivePhoneId(null), 500);
-                
-                // BINGO (Every 3 calls)
                 if((sessionCallTotal + 1) % 3 === 0) window.open('https://mfbc.us/m/ahpwvtg', '_blank');
             };
 
@@ -329,7 +363,6 @@
                 if(confirm('Fall wirklich löschen?')) setCases(cases.filter(c => c.id !== id));
             };
 
-            // EXPORT
             const exportData = () => {
                 const csv = ["ID,Kunde,Betrag,Prio,Typ,Seit,Kontext,EDD,Anrufe", 
                     ...cases.map(c => `${c.caseNumber},"${c.name}",${c.amount},${c.priority},${c.type},${c.waitingSince},"${c.context}",${c.edd||''},${c.calls||0}`)
@@ -343,22 +376,15 @@
             const generateBriefing = () => {
                 const prioCases = sortedCases.filter(c => ['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority));
                 const date = new Date().toLocaleDateString('de-DE');
-                
-                let t = `Betreff: Eskalations-Report ${date} - Freigaben benötigt\n\n`;
-                t += `Hi,\n\nanbei die kritischen Fälle von heute. Bitte um kurze Prio-Prüfung, um Trustpilot-Risiken zu vermeiden.\n\n`;
-                
+                let t = `Betreff: Eskalations-Report ${date} - Freigaben benötigt\n\nHi,\n\nanbei die kritischen Fälle von heute. Bitte um kurze Prio-Prüfung.\n\n`;
                 if(prioCases.length === 0) t += "(Keine kritischen Prio-Fälle heute)\n\n";
-                
                 prioCases.forEach((c, i) => {
                     t += `${i+1}. [${c.priority.toUpperCase()}] ${c.name} (Ref ${c.caseNumber}) | ${formatEUR(c.amount)}\n`;
                     t += `   - Typ: ${c.type}\n`;
                     if(c.edd && c.type === 'Delivery Issue') t += `   - EDD: ${c.edd}\n`;
-                    t += `   - Anrufe: ${c.calls || 0}\n`;
-                    t += `   - Kontext: ${c.context}\n\n`;
+                    t += `   - Anrufe: ${c.calls || 0}\n   - Kontext: ${c.context}\n\n`;
                 });
-                
-                t += `Vollständige Liste im Anhang.\n\nDanke & Gruß`;
-                return t;
+                return t + `Vollständige Liste im Anhang.\n\nDanke & Gruß`;
             };
 
             const sortedCases = [...cases].sort((a,b) => {
@@ -367,12 +393,16 @@
             });
 
             return (
-                <div className={`min-h-screen pb-20 relative ${anomalyActive ? 'anomaly-active' : ''}`}>
+                <div className={`min-h-screen pb-20 relative ${anomalyActive ? 'anomaly-active' : ''} ${presentationMode ? 'mode-pulse' : ''}`}>
                     
-                    {/* LIABILITY VIGNETTE (Visual Damage) */}
-                    <div className="liability-vignette" style={{ '--vignette-color': vignetteColor }}></div>
+                    {/* IMPACT PARTICLES */}
+                    {impactActive && Array.from({length: 12}).map((_, i) => (
+                        <div key={i} className="currency-particle" style={{ left: `${20 + Math.random() * 20}%`, animationDelay: `${Math.random() * 0.5}s` }}>
+                            {Math.random() > 0.5 ? '€' : '⚠️'}
+                        </div>
+                    ))}
 
-                    {/* OVERLAY */}
+                    {/* TIME WARP OVERLAY */}
                     {anomalyActive && (
                         <div className="anomaly-overlay">
                             <h1 className="text-6xl font-mono text-red-500 tracking-[0.5em] font-bold">TEMPORAL ERROR</h1>
@@ -380,50 +410,51 @@
                         </div>
                     )}
 
+                    {/* POWER TRACK (Hidden in Presentation Mode for clean look, optional) */}
+                    <div className="power-track"><div className="power-fill" style={{width: `${powerReserve}%`}}></div></div>
+
                     {/* HEADER */}
-                    <header className="sticky top-0 z-50 sapphire-panel mb-8 border-b border-gray-800">
+                    <header className="sticky top-0 z-50 sapphire-panel mb-8 border-b border-gray-800 transition-all duration-700">
                         <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
                             <div className="flex items-center gap-4">
                                 <div className="p-2 border border-[#333] bg-black rounded-sm cursor-pointer hover:border-[#D4AF37]" 
-                                     onClick={() => setDefconMode(p=>!p)} title="Toggle Protocol">
+                                     onClick={() => setPresentationMode(p=>!p)} title="Toggle Presentation Mode">
                                     <IconWatch className="w-5 h-5 text-[#D4AF37]" />
                                 </div>
                                 <div>
-                                    <h1 className="text-xl text-white font-lux tracking-wider cursor-pointer" 
-                                        onClick={() => { setSecretClickCount(p=>p+1); if(secretClickCount+1 === 5) setShowSecretDossier(true); }}>
-                                        CHRONEXT <span className="text-[10px] font-sans text-gray-500 tracking-[0.2em] ml-2">CONFIDENTIAL</span>
+                                    <h1 className={`text-xl text-white font-lux tracking-wider cursor-pointer flex items-baseline ${impactActive ? 'logo-crash' : ''}`}>
+                                        <a href="https://www.chronext.de" target="_blank" className="hover:text-[#D4AF37] transition-colors">CHRONEXT</a>
+                                        {/* HIDE IN PRESENTATION MODE */}
+                                        <span className={`text-[10px] font-sans text-gray-500 tracking-[0.2em] ml-2 hover:text-white operational-tool`}
+                                            onClick={(e) => { e.preventDefault(); setSecretClickCount(p=>p+1); if(secretClickCount+1 === 5) setShowSecretDossier(true); }}>
+                                            CONFIDENTIAL
+                                        </span>
                                     </h1>
                                     <div className="flex items-center gap-3">
-                                        <p className="text-[9px] font-mono text-[#00A651] uppercase flex items-center gap-2">
+                                        <p className={`text-[9px] font-mono text-[#00A651] uppercase flex items-center gap-2 operational-tool`}>
                                             <IconSave className="w-3 h-3" /> ENCRYPTED STORAGE: LOCAL
                                         </p>
-                                        <span className="text-[9px] text-[#D4AF37] font-mono">
+                                        <span className={`text-[9px] font-mono transition-colors duration-500 ${impactActive ? 'text-red-500' : 'text-[#D4AF37]'}`}>
                                             | TOTAL LIABILITY: {formatEUR(liabilityExposure)}
                                         </span>
                                     </div>
                                 </div>
                             </div>
-                            <div className="hidden md:flex items-center gap-4">
-                                {hasQualityBreach ? (
-                                    <span className="text-[10px] font-mono text-red-500 border border-red-500/50 bg-red-900/20 px-3 py-1 rounded-sm animate-pulse font-bold tracking-widest">
-                                        ⚠️ QUALITY STANDARDS COMPROMISED
-                                    </span>
-                                ) : (
-                                    <span className="text-[10px] font-mono text-[#00A651] border border-[#00A651]/30 px-2 py-1 rounded-sm animate-pulse">
-                                        OSCILLATOR STABLE
-                                    </span>
-                                )}
+                            <div className="hidden md:flex items-center gap-4 operational-tool">
+                                <span className="text-[10px] font-mono text-[#00A651] border border-[#00A651]/30 px-2 py-1 rounded-sm animate-pulse">
+                                    OSCILLATOR STABLE
+                                </span>
                             </div>
                         </div>
                     </header>
 
-                    <main className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-8 relative z-10">
+                    <main className={`max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-8 relative z-10 main-grid`}>
                         
                         {/* LEFT: INPUT & LIST */}
-                        <div className="lg:col-span-2 space-y-8">
+                        <div className={`space-y-8 ${presentationMode ? 'w-full' : 'lg:col-span-2'}`}>
                             
-                            {/* INPUT FORM */}
-                            <section className="sapphire-panel p-6 relative group">
+                            {/* INPUT FORM (HIDDEN IN PRESENTATION MODE) */}
+                            <section className="sapphire-panel p-6 relative group operational-tool">
                                 <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 pointer-events-none">
                                     <IconWatch className="w-48 h-48 text-white" />
                                 </div>
@@ -489,18 +520,20 @@
                             {/* LIST */}
                             <div className="space-y-4">
                                 <div className="flex justify-between items-end border-b border-gray-800 pb-2">
-                                    <span className="text-[10px] font-mono text-gray-500 uppercase">Warteschlange: {sortedCases.length}</span>
+                                    <span className="text-[10px] font-mono text-gray-500 uppercase">
+                                        {presentationMode ? 'Active Cases' : 'Warteschlange'}: {sortedCases.length}
+                                    </span>
                                 </div>
                                 {sortedCases.map((c, i) => {
-                                    // CHECK FOR QUALITY BREACH (90 Days)
-                                    let isRotten = false;
+                                    // PROTOCOL ZERO (TOXIC ASSET)
+                                    let isToxic = false;
                                     if(c.waitingSince) {
-                                        const days = Math.ceil(Math.abs(new Date() - new Date(c.waitingSince)) / (86400000));
-                                        if (days > 90) isRotten = true;
+                                        const days = Math.ceil(Math.abs(new Date() - new Date(c.waitingSince)) / 86400000);
+                                        if(days > 90) isToxic = true;
                                     }
 
                                     return (
-                                        <div key={c.id} className={`incident-card sapphire-panel p-5 relative stagger-enter ${isRotten ? 'quality-breach-card' : ''}`} style={{animationDelay: `${i*50}ms`}}>
+                                        <div key={c.id} className={`incident-card sapphire-panel p-5 relative stagger-enter ${isToxic ? 'toxic-asset' : ''}`} style={{animationDelay: `${i*50}ms`}}>
                                             <div className="flex justify-between items-start">
                                                 <div className="space-y-1 flex-1">
                                                     <div className="flex items-center gap-2 mb-1">
@@ -509,7 +542,7 @@
                                                             {c.priority}
                                                         </span>
                                                         <span className="text-[10px] font-mono text-gray-600">{c.waitingSince}</span>
-                                                        {isRotten && <span className="text-[9px] font-bold text-[#8b0000] border border-[#8b0000] px-1 bg-black">PROTOCOL ZERO VIOLATION</span>}
+                                                        {isToxic && <span className="text-[9px] font-bold text-red-800 border border-red-900 px-1 bg-black animate-pulse">TOXIC ASSET</span>}
                                                     </div>
                                                     <h3 className="text-xl text-white font-lux">{c.name}</h3>
                                                     <p className="text-[10px] font-mono text-[#D4AF37] uppercase">{c.caseNumber} // {c.type}</p>
@@ -517,21 +550,15 @@
                                                 </div>
                                                 <div className="flex flex-col items-end gap-3">
                                                     <span className="font-mono text-lg text-[#00A651]">{formatEUR(c.amount)}</span>
-                                                    <div className="flex gap-2">
-                                                        {/* EDIT BUTTON */}
+                                                    <div className="flex gap-2 operational-tool"> 
+                                                        {/* Actions Hidden in Presentation Mode via CSS class operational-tool */}
                                                         <MagneticButton variant="icon" onClick={() => startEdit(c)} title="Bearbeiten">
                                                             <IconEdit className="w-4 h-4" />
                                                         </MagneticButton>
-
-                                                        {/* CALL BUTTON */}
                                                         <MagneticButton variant="icon" onClick={() => handleCall(c.id)} className={activePhoneId===c.id?'text-[#D4AF37] ringing':''}>
                                                             <div className="relative">
                                                                 <IconPhone className="w-4 h-4" />
-                                                                {c.calls > 0 && (
-                                                                    <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-lg border border-black">
-                                                                        {c.calls}
-                                                                    </span>
-                                                                )}
+                                                                {c.calls > 0 && <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-lg border border-black">{c.calls}</span>}
                                                             </div>
                                                         </MagneticButton>
                                                         <MagneticButton variant="icon" onClick={() => handleDelete(c.id)}>
@@ -546,8 +573,8 @@
                             </div>
                         </div>
 
-                        {/* RIGHT: HUD & TOOLS */}
-                        <div className="lg:col-span-1 space-y-6">
+                        {/* RIGHT: HUD & TOOLS (HIDDEN IN PRESENTATION MODE) */}
+                        <div className="lg:col-span-1 space-y-6 operational-tool">
                             
                             {/* BRIEFING GENERATOR */}
                             <div className="sapphire-panel p-5">
@@ -588,37 +615,13 @@
                                 <h2 className="text-xl font-lux text-white mb-6 tracking-wide flex items-center gap-3">
                                     <span className="text-[#D4AF37]">///</span> CASE FILE UPDATE
                                 </h2>
-                                
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                                    <div className="space-y-1">
-                                        <label className="text-[9px] uppercase text-gray-500">Kunde</label>
-                                        <input className="w-full bg-[#0a0a0a] border border-gray-700 p-2 text-sm text-white" 
-                                            value={editFormData.name} onChange={e => setEditFormData({...editFormData, name: e.target.value})} />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <label className="text-[9px] uppercase text-gray-500">Betrag</label>
-                                        <input className="w-full bg-[#0a0a0a] border border-gray-700 p-2 text-sm text-white font-mono" 
-                                            value={editFormData.amount} onChange={e => setEditFormData({...editFormData, amount: e.target.value})} />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <label className="text-[9px] uppercase text-gray-500">Status</label>
-                                        <select className="w-full bg-[#0a0a0a] border border-gray-700 p-2 text-sm text-white"
-                                            value={editFormData.priority} onChange={e => setEditFormData({...editFormData, priority: e.target.value})}>
-                                            <option>Normal</option><option>Agitated</option><option>Trustpilot Risk</option><option>Legal Threat</option><option>Legal Action Initiated</option>
-                                        </select>
-                                    </div>
-                                    <div className="space-y-1">
-                                        <label className="text-[9px] uppercase text-gray-500">Seit</label>
-                                        <input type="date" className="w-full bg-[#0a0a0a] border border-gray-700 p-2 text-sm text-white font-mono" 
-                                            value={editFormData.waitingSince} onChange={e => setEditFormData({...editFormData, waitingSince: e.target.value})} />
-                                    </div>
-                                    <div className="col-span-2 space-y-1">
-                                        <label className="text-[9px] uppercase text-gray-500">Kontext Update</label>
-                                        <input className="w-full bg-[#0a0a0a] border border-gray-700 p-2 text-sm text-white font-lux italic" 
-                                            value={editFormData.context} onChange={e => setEditFormData({...editFormData, context: e.target.value})} />
-                                    </div>
+                                    <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500">Kunde</label><input className="w-full bg-[#0a0a0a] border border-gray-700 p-2 text-sm text-white" value={editFormData.name} onChange={e => setEditFormData({...editFormData, name: e.target.value})} /></div>
+                                    <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500">Betrag</label><input className="w-full bg-[#0a0a0a] border border-gray-700 p-2 text-sm text-white font-mono" value={editFormData.amount} onChange={e => setEditFormData({...editFormData, amount: e.target.value})} /></div>
+                                    <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500">Status</label><select className="w-full bg-[#0a0a0a] border border-gray-700 p-2 text-sm text-white" value={editFormData.priority} onChange={e => setEditFormData({...editFormData, priority: e.target.value})}><option>Normal</option><option>Agitated</option><option>Trustpilot Risk</option><option>Legal Threat</option><option>Legal Action Initiated</option></select></div>
+                                    <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500">Seit</label><input type="date" className="w-full bg-[#0a0a0a] border border-gray-700 p-2 text-sm text-white font-mono" value={editFormData.waitingSince} onChange={e => setEditFormData({...editFormData, waitingSince: e.target.value})} /></div>
+                                    <div className="col-span-2 space-y-1"><label className="text-[9px] uppercase text-gray-500">Kontext Update</label><input className="w-full bg-[#0a0a0a] border border-gray-700 p-2 text-sm text-white font-lux italic" value={editFormData.context} onChange={e => setEditFormData({...editFormData, context: e.target.value})} /></div>
                                 </div>
-
                                 <div className="flex justify-end gap-4">
                                     <MagneticButton variant="secondary" onClick={() => setEditingId(null)} className="px-6 py-2">CANCEL</MagneticButton>
                                     <MagneticButton variant="gold" onClick={saveEdit} className="px-6 py-2">CONFIRM UPDATE</MagneticButton>
