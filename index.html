@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHRONEXT | Escalation Cockpit v25</title>
+    <title>CHRONEXT | Observatory Protocol v25</title>
     
     <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -11,7 +11,7 @@
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-    <!-- Fonts -->
+    <!-- Fonts: Inter + Luxury Serif + Monospace Data -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
 
     <style>
@@ -38,7 +38,7 @@
             background-color: var(--cx-dark);
             color: #e5e5e5;
             font-family: var(--font-ui);
-            overflow-x: hidden;
+            overflow: hidden; /* App controls scroll */
             margin: 0;
             background-image: 
                 radial-gradient(circle at 50% 0%, #111 0%, #030303 70%),
@@ -46,78 +46,108 @@
             transition: background 1.5s ease;
         }
 
-        /* --- SCROLLYTELLING STAGE (JACOB MODE) --- */
-        .scrolly-container {
-            position: absolute; top: 0; left: 0; width: 100%; z-index: 9000; background: #000;
-        }
-        
-        .sticky-viewport {
-            position: sticky; top: 0; width: 100vw; height: 100vh;
-            display: flex; align-items: center; justify-content: center;
-            overflow: hidden; background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
-        }
-
-        .slide-stage {
-            position: relative; width: 100%; height: 100%;
-            perspective: 1000px; transform-style: preserve-3d;
-        }
-
-        .presentation-card {
-            position: absolute; top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 80%; max-width: 1000px; text-align: center;
+        /* --- THE OBSERVATORY (BOARDROOM MODE) --- */
+        .observatory-stage {
+            position: fixed; inset: 0; z-index: 5000;
+            background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #000 100%);
             opacity: 0; pointer-events: none;
-            transition: all 0.8s var(--ease-luxury);
+            transition: opacity 1.5s var(--ease-luxury);
+            overflow-y: scroll; /* Enable Scroll */
+            overflow-x: hidden;
+            perspective: 1000px;
         }
+        .observatory-stage.active { opacity: 1; pointer-events: auto; }
 
-        .presentation-card.active { opacity: 1; transform: translate(-50%, -50%) scale(1) rotateX(0deg); filter: blur(0); }
-        .presentation-card.prev { opacity: 0; transform: translate(-50%, -150%) scale(0.8) rotateX(20deg); filter: blur(10px); }
-        .presentation-card.next { opacity: 0; transform: translate(-50%, 50%) scale(0.8) rotateX(-20deg); filter: blur(10px); }
-
-        .pres-meta { font-family: var(--font-mono); color: var(--cx-gold); letter-spacing: 0.3em; font-size: 0.8rem; margin-bottom: 2rem; display: block; text-transform: uppercase; }
-        .pres-title { font-family: var(--font-lux); color: #fff; font-size: 5vw; line-height: 1; margin-bottom: 1rem; text-shadow: 0 0 50px rgba(0,0,0,0.8); }
-        .pres-amount { font-family: var(--font-mono); color: var(--cx-green); font-size: 3vw; margin-bottom: 3rem; display: block; text-shadow: 0 0 30px rgba(0,166,81,0.3); }
-        .pres-context { font-family: var(--font-ui); color: #aaa; font-size: 1.2rem; font-weight: 300; line-height: 1.6; max-width: 700px; margin: 0 auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem; }
+        /* Phase 1: The Master Chronometer (Overview) */
+        .master-chronometer {
+            height: 100vh; width: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: sticky; top: 0;
+            transform-style: preserve-3d;
+            z-index: 10;
+        }
         
-        .sticky-viewport.critical-state { background: radial-gradient(circle at center, #2a0a0a 0%, #000 100%); }
-        .sticky-viewport.critical-state .pres-amount { color: #ff3333; text-shadow: 0 0 30px rgba(255,50,50,0.4); }
-
-        .progress-dial {
-            position: absolute; bottom: 50px; right: 50px; width: 60px; height: 60px;
-            border-radius: 50%; border: 1px solid rgba(255,255,255,0.1);
+        .oscillator-ring {
+            width: 300px; height: 300px; border-radius: 50%;
+            border: 1px solid rgba(197, 160, 89, 0.3);
             display: flex; align-items: center; justify-content: center;
-            font-family: var(--font-mono); color: var(--cx-gold); font-size: 10px;
+            position: relative;
+            box-shadow: 0 0 100px rgba(0,0,0,0.8);
+            background: radial-gradient(circle, rgba(20,20,20,0.8), rgba(0,0,0,0.9));
         }
-        .progress-dial svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-        .progress-dial circle { fill: none; stroke: var(--cx-gold); stroke-width: 2; stroke-dasharray: 176; transition: stroke-dashoffset 0.5s ease; }
+        
+        .balance-wheel {
+            width: 240px; height: 240px; border-radius: 50%;
+            border: 4px solid var(--cx-gold);
+            position: absolute;
+            animation: oscillate 2s infinite ease-in-out alternate;
+            box-shadow: 0 0 30px rgba(197, 160, 89, 0.2);
+        }
+        .balance-wheel.critical { animation-duration: 0.8s; border-color: #ff3333; box-shadow: 0 0 40px rgba(255, 50, 50, 0.4); }
+
+        @keyframes oscillate { from { transform: rotate(-45deg); } to { transform: rotate(45deg); } }
+
+        .stat-satellite {
+            position: absolute; text-align: center;
+            font-family: var(--font-mono); font-size: 0.8rem; color: #888;
+            letter-spacing: 0.1em;
+        }
+        .stat-top { top: -60px; }
+        .stat-bottom { bottom: -60px; color: var(--cx-green); font-size: 1.2rem; }
+        .stat-left { left: -100px; width: 80px; text-align: right; }
+        .stat-right { right: -100px; width: 80px; text-align: left; }
+
+        /* Phase 2: The Tunnel (Scrollytelling) */
+        .case-tunnel {
+            position: relative;
+            width: 100%;
+            /* Height will be dynamic based on case count */
+        }
+        
+        .monolith-wrapper {
+            height: 100vh; width: 100%;
+            display: flex; align-items: center; justify-content: center;
+            position: sticky; top: 0;
+            perspective: 1200px;
+            pointer-events: none; /* Let scroll pass through */
+        }
+
+        .monolith-card {
+            background: rgba(15, 15, 15, 0.9);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 4rem; width: 70%; max-width: 900px;
+            position: absolute;
+            transform-style: preserve-3d;
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,1);
+            opacity: 0;
+            will-change: transform, opacity;
+            transition: opacity 0.5s ease;
+        }
+        
+        /* High Gravity Styling */
+        .monolith-card.high-gravity {
+            border-top: 2px solid var(--cx-rot);
+            background: radial-gradient(circle at center, rgba(30,10,10,0.9), rgba(10,10,10,0.95));
+            box-shadow: 0 0 80px rgba(255,0,0,0.15);
+        }
+
+        .monolith-title { font-family: var(--font-lux); font-size: 4rem; color: #fff; line-height: 1; margin-bottom: 0.5rem; }
+        .monolith-amount { font-family: var(--font-mono); font-size: 2rem; color: var(--cx-gold); display: block; margin-bottom: 2rem; }
+        .monolith-context { font-family: var(--font-ui); font-size: 1.4rem; color: #ccc; font-weight: 300; line-height: 1.5; border-left: 2px solid #333; padding-left: 2rem; }
+        .monolith-meta { position: absolute; top: 2rem; right: 2rem; font-family: var(--font-mono); color: #666; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; }
 
         /* --- OPERATIONAL HIDING --- */
-        .operational-layer { transition: opacity 0.5s ease; }
-        .operational-layer.hidden { opacity: 0; pointer-events: none; height: 0; overflow: hidden; }
+        .operational-layer { transition: opacity 1s var(--ease-luxury), transform 1s var(--ease-luxury); transform-origin: center 80vh; }
+        .operational-layer.hidden-mode { opacity: 0; pointer-events: none; transform: scale(0.9) translateY(100px); filter: blur(20px); }
 
-        /* --- IMPACT DAMAGE --- */
+        /* --- CHAOS & IMPACT --- */
         .impact-crash { animation: crash-shake 0.5s var(--ease-impact) both; color: #ff3333 !important; text-shadow: 4px 4px 0px rgba(0,0,0,1); }
         @keyframes crash-shake { 10%, 90% { transform: translate3d(-2px, 2px, 0) rotate(-1deg); } 20%, 80% { transform: translate3d(4px, -2px, 0) rotate(2deg); } 30%, 50%, 70% { transform: translate3d(-6px, 4px, 0) rotate(-2deg); } 40%, 60% { transform: translate3d(6px, -4px, 0) rotate(2deg); } }
-
-        .currency-particle { 
-            position: fixed; top: 70px; color: var(--cx-gold); font-family: var(--font-mono); font-weight: bold;
-            animation: fall-spin 1.8s cubic-bezier(0.5, 0, 0.5, 1) forwards; 
-            text-shadow: 0 0 10px rgba(197, 160, 89, 0.6); pointer-events: none; z-index: 9999; 
-        }
+        .currency-particle { position: fixed; top: 70px; color: var(--cx-gold); font-family: var(--font-mono); font-weight: bold; animation: fall-spin 1.8s cubic-bezier(0.5, 0, 0.5, 1) forwards; text-shadow: 0 0 10px rgba(197, 160, 89, 0.6); pointer-events: none; z-index: 10000; opacity: 0; }
         @keyframes fall-spin { 0% { transform: translateY(0) rotateY(0deg) scale(1); opacity: 1; } 100% { transform: translateY(600px) rotateY(720deg) scale(0.5); opacity: 0; } }
 
-        /* --- CHAOS ENGINE --- */
-        .luminescence { box-shadow: 0 0 30px rgba(197, 160, 89, 0.6), inset 0 0 10px rgba(197, 160, 89, 0.2) !important; border-color: var(--cx-gold) !important; animation: radioactive-gold 3s infinite ease-in-out; }
-        @keyframes radioactive-gold { 50% { box-shadow: 0 0 50px rgba(197, 160, 89, 0.8); } }
-        .engraving-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 100000; pointer-events: none; opacity: 0; transition: opacity 3s ease-in; background: radial-gradient(circle, rgba(0,0,0,0.95) 20%, rgba(0,0,0,0.8) 100%); }
-        .engraving-overlay.visible { opacity: 1; pointer-events: auto; }
-        .engraved-text { font-family: var(--font-engrave); font-size: 2rem; line-height: 1.6; max-width: 800px; text-align: center; color: transparent; background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c); -webkit-background-clip: text; background-clip: text; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); letter-spacing: 0.05em; padding: 2rem; border-top: 1px solid rgba(197, 160, 89, 0.3); border-bottom: 1px solid rgba(197, 160, 89, 0.3); }
-
-        /* --- KINETIC ENTRY --- */
-        .kinetic-entry { animation: slam-in 0.7s var(--ease-luxury) forwards; will-change: transform, opacity; border-left: 2px solid var(--cx-gold); background: linear-gradient(90deg, rgba(197, 160, 89, 0.15) 0%, transparent 100%) !important; }
-        @keyframes slam-in { 0% { opacity: 0; transform: translateY(-50px); filter: blur(5px); } 100% { opacity: 1; transform: translateY(0); } }
-
-        /* --- CHRONOS DIAL --- */
+        /* --- CHRONOS DIAL & CHAOS OVERLAY --- */
         .chronos-overlay { position: fixed; inset: 0; z-index: 20000; background: rgba(5,5,5,0.98); backdrop-filter: blur(30px); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; animation: fadeIn 0.8s forwards; }
         .complication-dial { width: 380px; height: 380px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); position: relative; background: radial-gradient(circle at center, #111 0%, #000 80%); box-shadow: 0 0 80px rgba(0,0,0,1); }
         .marker { position: absolute; top: 10px; left: 50%; width: 2px; height: 12px; background: #444; transform-origin: 50% 180px; }
@@ -130,13 +160,28 @@
         .doctrine-text { font-family: var(--font-lux); color: #fff; font-size: 1.6rem; text-shadow: 0 0 30px rgba(197, 160, 89, 0.4); font-style: italic; animation: engrave 0.8s var(--ease-luxury); }
         @keyframes engrave { 0% { opacity: 0; transform: translateY(10px); filter: blur(5px); } 100% { opacity: 1; transform: translateY(0); filter: blur(0); } }
 
+        /* Chaos Gravity */
+        .luminescence { box-shadow: 0 0 30px rgba(197, 160, 89, 0.6) !important; border-color: var(--cx-gold) !important; animation: radioactive-gold 3s infinite ease-in-out; }
+        @keyframes radioactive-gold { 50% { box-shadow: 0 0 50px rgba(197, 160, 89, 0.8); } }
+        .engraving-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 100000; pointer-events: none; opacity: 0; transition: opacity 3s ease-in; background: radial-gradient(circle, rgba(0,0,0,0.95) 20%, rgba(0,0,0,0.8) 100%); }
+        .engraving-overlay.visible { opacity: 1; pointer-events: auto; }
+        .engraved-text { font-family: var(--font-engrave); font-size: 2rem; line-height: 1.6; max-width: 800px; text-align: center; color: transparent; background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c); -webkit-background-clip: text; background-clip: text; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); letter-spacing: 0.05em; padding: 2rem; border-top: 1px solid rgba(197, 160, 89, 0.3); border-bottom: 1px solid rgba(197, 160, 89, 0.3); }
+
         /* --- UI UTILS --- */
-        .sapphire-panel { background: var(--cx-glass); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 20px 50px -10px rgba(0,0,0,0.8); transition: all 0.3s ease; }
+        .sapphire-panel { background: var(--cx-glass); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 20px 50px -10px rgba(0,0,0,0.8); transition: all 0.3s ease; position: relative; }
         .sapphire-panel:hover { border-color: rgba(197, 160, 89, 0.3); }
         .power-track { position: fixed; top: 0; left: 0; width: 100%; height: 2px; background: #111; z-index: 50; }
         .power-fill { height: 100%; background: linear-gradient(90deg, var(--cx-green), var(--cx-gold)); box-shadow: 0 0 15px var(--cx-green); transition: width 1s ease; }
+        
+        .kinetic-entry { animation: slam-in 0.7s var(--ease-luxury) forwards; will-change: transform, opacity; border-left: 2px solid var(--cx-gold); background: linear-gradient(90deg, rgba(197, 160, 89, 0.15) 0%, transparent 100%) !important; }
+        .stagger-load { animation: slam-in 0.5s var(--ease-luxury) forwards; opacity: 0; }
+        @keyframes slam-in { 0% { opacity: 0; transform: translateY(-50px); filter: blur(5px); } 100% { opacity: 1; transform: translateY(0); } }
+
         .toxic-asset { border-left: 3px solid var(--cx-rot) !important; background: linear-gradient(90deg, rgba(139,0,0,0.15), transparent) !important; }
+        .toxic-asset h3 { text-decoration: line-through; text-decoration-color: var(--cx-rot); opacity: 0.6; color: #ff6b6b; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes warp-out { 0% { transform: scale(1); filter: hue-rotate(0deg); } 50% { transform: scale(1.05) skew(5deg); filter: hue-rotate(180deg) invert(1); } 100% { transform: scale(1); filter: hue-rotate(0deg); } }
+        .warp-effect { animation: warp-out 1.2s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
 
         ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: #000; } ::-webkit-scrollbar-thumb { background: #333; border: 1px solid #000; } ::-webkit-scrollbar-thumb:hover { background: var(--cx-gold); }
     </style>
@@ -181,117 +226,165 @@
             return React.createElement(Component, { ref: btnRef, onClick, onMouseMove: handleMouseMove, onMouseLeave: handleMouseLeave, className: `${base} ${variants[variant]} ${className}`, title, ...props }, children);
         };
 
-        // --- HEAVY CHRONOS COMPLICATION ---
-        const DOCTRINE_QUOTES = [
-            "Präzision ist kein Zufall, sondern eine Haltung.", "Luxus ist die totale Verweigerung von Kompromissen.",
-            "In der Haute Horlogerie ist Geduld eine Tugend. Im Service ein Versagen.", "Zeit ist der wahre Luxus. Verschwende ihn nicht.",
-            "Eine verspätete Lieferung ist ein gebrochenes Versprechen.", "Wir verkaufen keine Uhren. Wir verkaufen Zeit.",
-            "Der Standard ist Perfektion. Alles darunter ist inakzeptabel.", "Proaktivität ist der Puls des Service.",
-            "Wir lösen Probleme im Jetzt.", "Exzellenz ist die Summe der Details."
-        ];
-
+        // --- DOCTRINE & CHRONOS (Reused Logic for Stability) ---
+        const DOCTRINE_QUOTES = ["Präzision ist eine Haltung.", "Luxus ist die Verweigerung von Kompromissen.", "Geduld ist eine Tugend, im Service ein Versagen.", "Zeit ist der wahre Luxus.", "Verzögerung ist ein gebrochenes Versprechen.", "Wir verkaufen Zeit.", "Standard ist Perfektion.", "Proaktivität ist der Puls.", "Probleme im Jetzt lösen.", "Exzellenz ist Detail."];
+        
         const ChronosComplication = ({ onComplete }) => {
             const [quote, setQuote] = React.useState(DOCTRINE_QUOTES[0]);
             const [rotation, setRotation] = React.useState(0);
-            const targetRotation = React.useRef(0);
-            const currentRotation = React.useRef(0);
-            const velocity = React.useRef(0);
-            const isDragging = React.useRef(false);
-            const lastMouseAngle = React.useRef(0);
-            const centerRef = React.useRef(null);
-
+            const targetRotation = React.useRef(0); const currentRotation = React.useRef(0); const velocity = React.useRef(0); const isDragging = React.useRef(false); const lastMouseAngle = React.useRef(0); const centerRef = React.useRef(null);
+            
             React.useEffect(() => {
                 let frame;
                 const loop = () => {
-                    const springK = 0.05; const damping = 0.85; 
                     const diff = targetRotation.current - currentRotation.current;
-                    const acceleration = diff * springK;
-                    velocity.current = (velocity.current + acceleration) * damping;
+                    velocity.current = (velocity.current + diff * 0.05) * 0.85;
                     currentRotation.current += velocity.current;
                     setRotation(currentRotation.current);
-                    const idx = Math.floor(Math.abs(currentRotation.current) / 36) % DOCTRINE_QUOTES.length;
-                    setQuote(DOCTRINE_QUOTES[idx]);
-                    if (Math.abs(currentRotation.current) >= 360 && Math.abs(diff) < 1 && !isDragging.current) { onComplete(); return; }
+                    setQuote(DOCTRINE_QUOTES[Math.floor(Math.abs(currentRotation.current)/36) % DOCTRINE_QUOTES.length]);
+                    if(Math.abs(currentRotation.current)>=360 && Math.abs(diff)<1 && !isDragging.current) { onComplete(); return; }
                     frame = requestAnimationFrame(loop);
                 };
-                frame = requestAnimationFrame(loop);
-                return () => cancelAnimationFrame(frame);
+                frame = requestAnimationFrame(loop); return () => cancelAnimationFrame(frame);
             }, [onComplete]);
 
-            const getAngle = (e) => {
-                if(!centerRef.current) return 0;
-                const rect = centerRef.current.getBoundingClientRect();
-                const x = e.clientX - (rect.left + rect.width/2);
-                const y = e.clientY - (rect.top + rect.height/2);
-                return Math.atan2(y, x) * (180 / Math.PI) + 90;
-            };
-            const handleDown = (e) => { e.stopPropagation(); e.preventDefault(); isDragging.current = true; lastMouseAngle.current = getAngle(e); };
-            const handleMove = (e) => {
-                if (!isDragging.current) return;
-                const angle = getAngle(e);
-                let delta = angle - lastMouseAngle.current;
-                if (delta < -180) delta += 360; if (delta > 180) delta -= 360;
-                targetRotation.current += delta; lastMouseAngle.current = angle;
-            };
-            const handleUp = () => { isDragging.current = false; };
-            React.useEffect(() => { window.addEventListener('mousemove', handleMove); window.addEventListener('mouseup', handleUp); return () => { window.removeEventListener('mousemove', handleMove); window.removeEventListener('mouseup', handleUp); }; }, []);
+            const getAngle = (e) => { const rect=centerRef.current.getBoundingClientRect(); return Math.atan2(e.clientY-(rect.top+rect.height/2), e.clientX-(rect.left+rect.width/2))*(180/Math.PI)+90; };
+            const handleDown = (e) => { e.stopPropagation(); e.preventDefault(); isDragging.current=true; lastMouseAngle.current=getAngle(e); };
+            const handleMove = (e) => { if(!isDragging.current)return; const a=getAngle(e); let d=a-lastMouseAngle.current; if(d<-180)d+=360; if(d>180)d-=360; targetRotation.current+=d; lastMouseAngle.current=a; };
+            const handleUp = () => { isDragging.current=false; };
+            React.useEffect(()=>{ window.addEventListener('mousemove',handleMove); window.addEventListener('mouseup',handleUp); return()=>{window.removeEventListener('mousemove',handleMove); window.removeEventListener('mouseup',handleUp);};},[]);
 
             return (
-                <div className="chronos-overlay" onMouseDown={(e) => e.stopPropagation()}>
+                <div className="chronos-overlay" onMouseDown={e=>e.stopPropagation()}>
                     <h2 className="text-[#C5A059] font-lux text-2xl mb-12 tracking-[0.3em] uppercase opacity-80">Manual Synchronization</h2>
-                    <div className="complication-dial" ref={centerRef} onMouseDown={handleDown} style={{cursor: isDragging.current ? 'grabbing' : 'grab'}}>
-                        {Array.from({length: 12}).map((_, i) => <div key={i} className={`marker ${i%3===0?'major':''}`} style={{transform: `rotate(${i*30}deg)`}} />)}
-                        <div className="hand-container" style={{transform: `rotate(${rotation}deg)`}}><div className="luxury-hand" /><div className="hand-knob" /></div>
+                    <div className="complication-dial" ref={centerRef} onMouseDown={handleDown} style={{cursor: isDragging.current?'grabbing':'grab'}}>
+                        {Array.from({length:12}).map((_,i)=><div key={i} className={`marker ${i%3===0?'major':''}`} style={{transform:`rotate(${i*30}deg)`}}/>)}
+                        <div className="hand-container" style={{transform:`rotate(${rotation}deg)`}}><div className="luxury-hand"/><div className="hand-knob"/></div>
                     </div>
                     <div className="doctrine-container"><p className="doctrine-text" key={quote}>"{quote}"</p></div>
-                    <p className="text-[#666] font-mono text-[9px] mt-4 tracking-widest uppercase">Drag the dial 360° to acknowledge</p>
                 </div>
             );
         };
 
-        // --- NEW: THE JACOB PROTOCOL (SCROLLYTELLING) ---
-        const JacobProtocol = ({ cases }) => {
-            const journeyCases = React.useMemo(() => {
+        // --- THE OBSERVATORY (SCROLLYTELLING ENGINE) ---
+        const Observatory = ({ cases }) => {
+            const sorted = React.useMemo(() => {
                 return [...cases].sort((a,b) => {
-                    const score = p => p.includes('Legal') ? 10 : p.includes('Trustpilot') ? 5 : 1;
-                    return (score(b.priority) * parseFloat(b.amount || 0)) - (score(a.priority) * parseFloat(a.amount || 0));
+                    // Gravity Score: Risk * Amount * Time
+                    const getG = (c) => {
+                        const days = c.waitingSince ? Math.ceil(Math.abs(new Date()-new Date(c.waitingSince))/86400000) : 0;
+                        const risk = { 'Normal':1, 'Agitated':2, 'Trustpilot Risk':5, 'Legal Threat':8, 'Legal Action Initiated':10 }[c.priority] || 1;
+                        return (risk * 50) + (days * 2) + ((parseFloat(c.amount)||0)/100);
+                    };
+                    return getG(b) - getG(a);
                 });
             }, [cases]);
 
-            const [activeIndex, setActiveIndex] = React.useState(0);
+            const [scrollY, setScrollY] = React.useState(0);
+            const containerRef = React.useRef(null);
             
-            const handleScroll = (e) => {
-                const scrollTop = e.target.scrollTop;
-                const viewHeight = window.innerHeight;
-                const newIndex = Math.min(journeyCases.length - 1, Math.floor(scrollTop / viewHeight));
-                setActiveIndex(newIndex);
-            };
+            const handleScroll = (e) => { setScrollY(e.target.scrollTop); };
 
-            const progress = journeyCases.length > 0 ? ((activeIndex + 1) / journeyCases.length) * 176 : 0;
+            // Determine if we are in Phase 1 (Overview) or Phase 2 (Tunnel)
+            const phaseThreshold = window.innerHeight * 0.8;
+            const inTunnel = scrollY > phaseThreshold;
+            
+            // Metrics for Phase 1
+            const totalLiability = sorted.reduce((sum, c) => sum + (parseFloat(c.amount)||0), 0);
+            const maxRisk = sorted.some(c => c.priority.includes('Legal')) ? 'critical' : 'stable';
 
             return (
-                <div className="scrolly-container" style={{ height: `${Math.max(1, journeyCases.length) * 100}vh` }}>
-                    <div className="boardroom-stage active" onScroll={handleScroll}>
-                        <div className={`sticky-viewport ${['Legal Threat', 'Legal Action Initiated'].includes(journeyCases[activeIndex]?.priority) ? 'critical-state' : ''}`}>
-                            <div className="slide-stage">
-                                {journeyCases.map((c, i) => {
-                                    let statusClass = 'active';
-                                    if (i < activeIndex) statusClass = 'prev';
-                                    if (i > activeIndex) statusClass = 'next';
-                                    return (
-                                        <div key={c.id} className={`presentation-card ${statusClass}`}>
-                                            <span className="pres-meta">{i + 1} / {journeyCases.length} • {c.caseNumber} • {c.priority}</span>
-                                            <h1 className="pres-title">{c.name}</h1>
-                                            <span className="pres-amount">{new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(c.amount)}</span>
-                                            <p className="pres-context">"{c.context}"</p>
-                                        </div>
-                                    );
-                                })}
-                                {journeyCases.length === 0 && <div className="presentation-card active"><h1 className="pres-title" style={{fontSize: '2rem', color: '#666'}}>SYSTEM IDLE</h1></div>}
+                <div className="observatory-stage active" onScroll={handleScroll}>
+                    <div style={{height: `${(sorted.length + 2) * 80}vh`}}> {/* Dynamic Scroll Height */}
+                        
+                        {/* PHASE 1: THE MASTER CHRONOMETER (FIXED START) */}
+                        <div className="master-chronometer" style={{
+                            opacity: Math.max(0, 1 - (scrollY / 500)),
+                            transform: `scale(${Math.max(0.5, 1 - (scrollY / 1000))}) translateY(${scrollY * 0.5}px)`,
+                            pointerEvents: inTunnel ? 'none' : 'auto'
+                        }}>
+                            <div className="oscillator-ring">
+                                <div className={`balance-wheel ${maxRisk}`}></div>
                             </div>
-                            <div className="progress-dial"><svg width="60" height="60"><circle cx="30" cy="30" r="28" style={{strokeDashoffset: 176 - progress}} /></svg>{activeIndex + 1}</div>
+                            <div className="stat-satellite stat-top">TOTAL LIABILITY</div>
+                            <div className="stat-satellite stat-bottom">{new Intl.NumberFormat('de-DE', {style:'currency',currency:'EUR'}).format(totalLiability)}</div>
+                            <div className="stat-satellite stat-left">{sorted.length} CASES</div>
+                            <div className="stat-satellite stat-right">{maxRisk === 'critical' ? 'CRITICAL' : 'STABLE'}</div>
+                            <h1 className="text-4xl text-white font-lux italic mt-12" style={{textShadow:'0 0 30px rgba(197,160,89,0.3)'}}>Strategic Overview</h1>
+                            <p className="text-[#666] font-mono text-xs mt-4 animate-pulse">SCROLL TO INSPECT COMPLICATIONS</p>
                         </div>
-                        {journeyCases.map((_, i) => <div key={i} style={{height: '100vh', width: '100%', pointerEvents: 'none'}}></div>)}
+
+                        {/* PHASE 2: THE TUNNEL (MONOLITHS) */}
+                        <div className="case-tunnel">
+                            {sorted.map((c, i) => {
+                                // Calculate position relative to scroll
+                                // Each card gets a "slot" in scroll space
+                                const cardStart = phaseThreshold + (i * window.innerHeight * 0.6);
+                                const cardEnd = cardStart + window.innerHeight;
+                                const progress = (scrollY - cardStart) / (window.innerHeight * 0.6); // 0 to 1 range while passing
+                                
+                                // Logic: Fly in from Z -1000 to Z 0 then Z 1000 (past camera)
+                                // If progress < 0 : Far away
+                                // If progress > 1 : Behind camera
+                                
+                                // Simplified Focus Logic for "Observatory":
+                                // Active range: -0.5 to 1.5
+                                
+                                let z = 0;
+                                let opacity = 0;
+                                let blur = 0;
+                                let y = 0;
+
+                                if (scrollY < cardStart - window.innerHeight) {
+                                    // Not yet visible
+                                    opacity = 0;
+                                } else {
+                                    // Distance from "Center Stage"
+                                    const dist = scrollY - (cardStart + 200); 
+                                    
+                                    // Standard Parallax: Item moves up as we scroll down
+                                    // But we want it to stay centered when "active"
+                                    
+                                    // Simple z-index stack effect
+                                    const activeZone = 500; // px range where it is "focused"
+                                    const distAbs = Math.abs(dist);
+                                    
+                                    // Opacity peaks when dist is near 0
+                                    opacity = Math.max(0, 1 - (distAbs / 600));
+                                    
+                                    // Scale based on gravity
+                                    const gravity = (c.priority.includes('Legal') ? 1.2 : 1) + ((parseFloat(c.amount)||0)/50000);
+                                    
+                                    // 3D Transform
+                                    // When coming in (dist < 0): Move from deep Z
+                                    // When leaving (dist > 0): Move to camera Z
+                                    z = dist * 2; // Movement speed
+                                    blur = Math.min(20, distAbs / 50);
+                                }
+                                
+                                // Only render if somewhat visible to save GPU
+                                if (opacity <= 0.05) return null;
+
+                                const isHighGravity = c.priority.includes('Legal') || c.priority.includes('Trustpilot');
+
+                                return (
+                                    <div key={c.id} className="monolith-wrapper">
+                                        <div className={`monolith-card ${isHighGravity ? 'high-gravity' : ''}`} style={{
+                                            opacity: opacity,
+                                            filter: `blur(${blur}px)`,
+                                            transform: `translateZ(${z}px) scale(${1 + (opacity * 0.1)})`, // Mild zoom effect
+                                            zIndex: Math.floor(opacity * 100)
+                                        }}>
+                                            <span className="monolith-meta">{c.caseNumber} • {c.priority}</span>
+                                            <h2 className="monolith-title">{c.name}</h2>
+                                            <span className="monolith-amount">{new Intl.NumberFormat('de-DE', {style:'currency',currency:'EUR'}).format(c.amount)}</span>
+                                            <p className="monolith-context">"{c.context}"</p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
                     </div>
                 </div>
             );
@@ -300,56 +393,42 @@
         // --- MAIN APP ---
         const EscalationCockpit = () => {
             const [cases, setCases] = React.useState(() => {
-                try { 
-                    const v24 = localStorage.getItem('cx_data_v24'); if (v24) return JSON.parse(v24).map(c=>({...c, isNew:false}));
-                    const v21 = localStorage.getItem('cx_data_v21'); if (v21) return JSON.parse(v21).map(c=>({...c, isNew:false}));
-                    return [];
-                } catch { return []; }
+                try { const s = localStorage.getItem('cx_data_v25'); return s ? JSON.parse(s).map(c=>({...c, isNew:false})) : []; } catch { return []; }
             });
-
             const [formData, setFormData] = React.useState({ name: '', caseNumber: '', amount: '', type: 'Refund (Cancellation)', priority: 'Normal', waitingSince: '', context: '', edd: '' });
-            const [editingId, setEditingId] = React.useState(null);
-            const [editFormData, setEditFormData] = React.useState(null);
+            const [editingId, setEditingId] = React.useState(null); const [editFormData, setEditFormData] = React.useState(null);
             
-            // UI States
+            // STATES
             const [showChronos, setShowChronos] = React.useState(false);
             const [warpEffect, setWarpEffect] = React.useState(false);
-            const [jacobMode, setJacobMode] = React.useState(false); 
+            const [observatoryMode, setObservatoryMode] = React.useState(false); // BOARDROOM
             const [konamiIntro, setKonamiIntro] = React.useState(false);
             const [impactActive, setImpactActive] = React.useState(false);
             const [showMindfulness, setShowMindfulness] = React.useState(false);
             const [secretCount, setSecretCount] = React.useState(0);
             const [showChaos, setShowChaos] = React.useState(false);
-            const [showSecret, setShowSecret] = React.useState(false); // FIXED: Added state for Secret Dossier
+            const [showSecret, setShowSecret] = React.useState(false);
             const [activePhoneId, setActivePhoneId] = React.useState(null);
             const [autoSaveTrigger, setAutoSaveTrigger] = React.useState(false);
-            
-            // Impact & Chaos
-            const [impactKey, setImpactKey] = React.useState(0); 
-            const [particles, setParticles] = React.useState([]);
+            const [impactKey, setImpactKey] = React.useState(0); const [particles, setParticles] = React.useState([]);
             const fileInputRef = React.useRef(null);
 
-            React.useEffect(() => {
-                const cleanCases = cases.map(({isNew,...r})=>r);
-                localStorage.setItem('cx_data_v24', JSON.stringify(cleanCases));
-                setAutoSaveTrigger(true); setTimeout(() => setAutoSaveTrigger(false), 2000);
-            }, [cases]);
+            React.useEffect(() => { localStorage.setItem('cx_data_v25', JSON.stringify(cases.map(({isNew,...r})=>r))); setAutoSaveTrigger(true); setTimeout(()=>setAutoSaveTrigger(false),2000); }, [cases]);
 
             React.useEffect(() => {
                 const k = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a']; let i = 0;
                 const h = (e) => { if(e.key===k[i]){ i++; if(i===k.length){ 
-                    if(jacobMode) { setJacobMode(false); } 
-                    else { setKonamiIntro(true); setTimeout(() => {setKonamiIntro(false); setJacobMode(true);}, 3000); } 
+                    if(observatoryMode) setObservatoryMode(false); 
+                    else { setKonamiIntro(true); setTimeout(() => {setKonamiIntro(false); setObservatoryMode(true);}, 3000); } 
                     i=0; 
                 } } else i=0; };
                 window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
-            }, [jacobMode]);
+            }, [observatoryMode]);
 
-            // --- CHAOS ENGINE ---
+            // CHAOS ENGINE
             React.useEffect(() => {
-                if (!showChaos || jacobMode) return; 
-                const engine = {
-                    elements: [], running: true,
+                if (!showChaos || observatoryMode) return;
+                const engine = { elements: [], running: true,
                     init: () => {
                         const targets = document.querySelectorAll('.sapphire-panel, header, .power-track');
                         targets.forEach(el => {
@@ -362,63 +441,38 @@
                     },
                     update: () => {
                         if (!engine.running) return;
-                        const gravity = 0.5; const friction = 0.98; const floor = window.innerHeight; const bounce = -0.4;
+                        const gravity = 0.5; const floor = window.innerHeight; const bounce = -0.4;
                         let allSettled = true;
                         engine.elements.forEach(obj => {
                             if (obj.settled) return;
                             obj.vy += gravity * obj.mass; obj.x += obj.vx; obj.y += obj.vy; obj.rotation += obj.vr;
                             if (obj.y + obj.height > floor) {
-                                obj.y = floor - obj.height; obj.vy *= bounce; obj.vx *= 0.8; obj.vr *= 0.8;
-                                if (Math.abs(obj.vy) < 1 && Math.abs(obj.vx) < 0.1) {
-                                    obj.settled = true; obj.el.classList.add('luminescence');
-                                }
+                                obj.y = floor - obj.height; obj.vy *= bounce; obj.vx *= 0.8;
+                                if (Math.abs(obj.vy) < 1) { obj.settled = true; obj.el.classList.add('luminescence'); }
                             } else { allSettled = false; }
                             obj.el.style.transform = `translate(${obj.x}px, ${obj.y}px) rotate(${obj.rotation}deg)`;
                         });
-                        if (!allSettled) requestAnimationFrame(engine.update);
-                        else setTimeout(() => document.getElementById('chaos-text')?.classList.add('visible'), 500);
+                        if (!allSettled) requestAnimationFrame(engine.update); else setTimeout(() => document.getElementById('chaos-text')?.classList.add('visible'), 500);
                     }
                 };
-                engine.init(); engine.update();
-                return () => { engine.running = false; };
-            }, [showChaos, jacobMode]);
+                engine.init(); engine.update(); return () => { engine.running = false; };
+            }, [showChaos, observatoryMode]);
 
             const { liability, power } = React.useMemo(() => {
                 let l=0, r=0; cases.forEach(c => { l += parseFloat(c.amount||0); if(['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority)) r++; });
                 return { liability: l, power: Math.max(0, 100 - (r*15)) };
             }, [cases]);
 
-            const handleConfidentialClick = (e) => {
-                e.preventDefault();
-                setSecretCount(prev => {
-                    const newCount = prev + 1;
-                    if (newCount === 3) setShowSecret(true); // 3 Clicks -> Secret
-                    if (newCount === 5) setShowChaos(true);  // 5 Clicks -> Chaos
-                    return newCount;
-                });
-            };
-
             const handleAdd = () => {
                 if(!formData.name) return;
                 const amt = formData.amount.replace(',','.').replace(/[^0-9.]/g,'');
                 let ref = formData.caseNumber;
-                if(!ref) ref = (Math.random()>0.5?'SR-':'X-') + Math.floor(10000+Math.random()*90000);
-                else if(!ref.includes('-') && !ref.startsWith('CX')) ref = (Math.random()>0.5?'SR-':'X-') + ref;
-
-                if(formData.type === 'Delivery Issue' && formData.waitingSince) {
-                    if(Math.ceil(Math.abs(new Date()-new Date(formData.waitingSince))/86400000) > 60) setShowChronos(true);
-                }
-
-                if(['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(formData.priority)) {
-                    setImpactKey(Date.now()); setImpactActive(true);
-                    setParticles(Array.from({length: 25}));
-                    setTimeout(() => { setParticles([]); setImpactActive(false); }, 2000);
-                }
-
+                if(!ref) ref = (Math.random()>0.5?'SR-':'X-') + Math.floor(10000+Math.random()*90000); else if(!ref.includes('-') && !ref.startsWith('CX')) ref = (Math.random()>0.5?'SR-':'X-') + ref;
+                if(formData.type === 'Delivery Issue' && formData.waitingSince) { if(Math.ceil(Math.abs(new Date()-new Date(formData.waitingSince))/86400000) > 60) setShowChronos(true); }
+                if(['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(formData.priority)) { setImpactKey(Date.now()); setImpactActive(true); setParticles(Array.from({length: 25})); setTimeout(() => { setParticles([]); setImpactActive(false); }, 2000); }
                 const newCase = { ...formData, caseNumber: ref, amount: amt, id: Date.now().toString(), dateAdded: new Date().toISOString(), calls: 0, isNew: true };
                 setTimeout(() => setCases(prev => prev.map(c => c.id === newCase.id ? {...c, isNew: false} : c)), 2000);
                 setCases(prev => [newCase, ...prev]);
-
                 if((cases.length+1)%5===0) setShowMindfulness(true);
                 setFormData({ name: '', caseNumber: '', amount: '', type: 'Refund (Cancellation)', priority: 'Normal', waitingSince: '', context: '', edd: '' });
             };
@@ -437,11 +491,11 @@
             return (
                 <div className={`min-h-screen pb-20 relative ${warpEffect ? 'warp-effect' : ''} ${particles.length > 0 ? 'viewport-trauma' : ''}`}>
                     
-                    {/* SCROLLYTELLING STAGE */}
-                    {jacobMode && <JacobProtocol cases={cases} />}
+                    {/* SCROLLYTELLING OBSERVATORY */}
+                    {observatoryMode && <Observatory cases={cases} />}
 
                     {/* OPERATIONAL UI WRAPPER */}
-                    <div className={`operational-layer ${jacobMode ? 'hidden' : ''}`}>
+                    <div className={`operational-layer ${observatoryMode ? 'hidden-mode' : ''}`}>
                         {showChronos && <ChronosComplication onComplete={onChronosDone} />}
                         {konamiIntro && <div className="fixed inset-0 z-[10000] bg-black flex flex-col items-center justify-center"><h1 className="text-4xl md:text-6xl text-[#C5A059] font-lux italic text-center px-4 animate-[fadeIn_2s_ease-out]">"True luxury is the mastery of time."</h1></div>}
                         
@@ -449,7 +503,7 @@
                         
                         <div id="chaos-text" className="engraving-overlay"><p className="engraved-text">"That's why I need training in Cybersecurity cause I don't believe anything is safe, it's just a matter of time and who is trying to crack the system. Therefore, that's my best take on Cybersecurity."</p></div>
 
-                        <div className="power-track"><div className="power-fill" style={{width: `${power}%`}}></div></div>
+                        <div className="power-track operational-tool"><div className="power-fill" style={{width: `${power}%`}}></div></div>
 
                         <header className="sticky top-0 z-50 sapphire-panel mb-10 border-b border-gray-800 transition-all duration-700">
                             <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
@@ -458,7 +512,7 @@
                                     <div>
                                         <h1 className="text-xl text-white font-lux tracking-wider cursor-pointer flex items-baseline">
                                             <a href="https://www.chronext.de" target="_blank" className="hover:text-[#C5A059] transition-colors">CHRONEXT</a>
-                                            <span className="text-[10px] font-sans text-gray-500 tracking-[0.2em] ml-3 hover:text-white operational-tool" onClick={handleConfidentialClick}>CONFIDENTIAL</span>
+                                            <span className="text-[10px] font-sans text-gray-500 tracking-[0.2em] ml-3 hover:text-white operational-tool" onClick={(e) => { e.preventDefault(); setSecretCount(p=>p+1); if(secretCount===3) setShowSecret(true); if(secretCount===5) setShowChaos(true); }}>CONFIDENTIAL</span>
                                         </h1>
                                         <div className="flex items-center gap-4 mt-1">
                                             <p className="text-[9px] font-mono text-[#00A651] uppercase flex items-center gap-2 operational-tool">
@@ -468,13 +522,13 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div className="hidden md:flex items-center gap-4"><span className="text-[10px] font-mono text-[#00A651] border border-[#00A651]/30 px-3 py-1 rounded-sm animate-pulse">OSCILLATOR STABLE</span></div>
+                                <div className="hidden md:flex items-center gap-4 operational-tool"><span className="text-[10px] font-mono text-[#00A651] border border-[#00A651]/30 px-3 py-1 rounded-sm animate-pulse">OSCILLATOR STABLE</span></div>
                             </div>
                         </header>
 
                         <main className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-10 relative z-10 main-grid">
                             <div className="lg:col-span-2 space-y-10">
-                                <section className="sapphire-panel p-8 relative group">
+                                <section className="sapphire-panel p-8 relative group operational-tool">
                                     <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none transition-opacity group-hover:opacity-10"><Icon path={paths.watch} className="w-48 h-48 text-white" /></div>
                                     <div className="flex items-center gap-3 mb-8 border-b border-gray-800 pb-4"><span className="w-0.5 h-4 bg-[#C5A059]"></span><h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#C5A059]">New Complication</h2></div>
                                     <div className="grid grid-cols-1 md:grid-cols-4 gap-6 relative z-10">
@@ -510,7 +564,7 @@
                                                     </div>
                                                     <div className="flex flex-col items-end gap-4">
                                                         <span className="font-mono text-xl text-[#00A651]">{formatEUR(c.amount)}</span>
-                                                        <div className="flex gap-3">
+                                                        <div className="flex gap-3 operational-tool">
                                                             <MagneticButton variant="icon" onClick={() => startEdit(c)}><Icon path={paths.edit} className="w-4 h-4" /></MagneticButton>
                                                             <MagneticButton variant="icon" onClick={() => addCall(c.id)}><div className="relative"><Icon path={paths.phone} className="w-4 h-4" />{c.calls > 0 && <span className="absolute -top-2 -right-2 bg-red-600 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-lg">{c.calls}</span>}</div></MagneticButton>
                                                             <MagneticButton variant="icon" onClick={() => deleteCase(c.id)}><Icon path={paths.trash} className="w-4 h-4" /></MagneticButton>
@@ -523,7 +577,7 @@
                                 </div>
                             </div>
 
-                            <div className="lg:col-span-1 space-y-8">
+                            <div className="lg:col-span-1 space-y-8 operational-tool">
                                 <div className="sapphire-panel p-6">
                                     <h4 className="text-[10px] font-bold text-[#C5A059] uppercase tracking-widest mb-4 flex items-center gap-2"><span className="w-1.5 h-1.5 bg-[#C5A059] rounded-full"></span> Executive Briefing</h4>
                                     <div className="bg-[#080808] p-4 border border-gray-800 h-64 overflow-y-auto mb-4 font-mono text-[10px] text-gray-400 leading-relaxed whitespace-pre-wrap">{genBrief()}</div>
