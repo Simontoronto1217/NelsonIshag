@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHRONEXT | Tourbillon Protocol v18</title>
+    <title>CHRONEXT | Cybersecurity Protocol v21</title>
     
     <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -11,185 +11,170 @@
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-    <!-- Fonts: Playfair (Luxury), Inter (UI), JetBrains Mono (Data) -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Fonts: Inter + Luxury Serif + Monospace Data -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            /* CHRONEXT Paletee Refined */
-            --cx-green: #00A651; /* Super-Luminova Green */
-            --cx-gold: #C5A059;  /* Champagne Gold */
-            --cx-gold-light: #E5C585;
-            --cx-dark: #080808;  /* Deep Void */
-            --cx-panel: rgba(18, 18, 18, 0.85);
+            /* Haute Horlogerie Palette */
+            --cx-green: #00A651;
+            --cx-gold: #C5A059;
+            --cx-gold-dim: #8a7020;
+            --cx-dark: #050505;
+            --cx-glass: rgba(10, 10, 10, 0.96);
             --cx-rot: #8b0000;
-            --ease-mechanism: cubic-bezier(0.16, 1, 0.3, 1); /* "The Click" */
+            
+            /* Motion Physics */
+            --ease-impact: cubic-bezier(0.36, 0.07, 0.19, 0.97);
+            --ease-luxury: cubic-bezier(0.2, 0.8, 0.2, 1);
+            
             --font-ui: 'Inter', sans-serif;
             --font-lux: 'Playfair Display', serif;
+            --font-engrave: 'Cinzel', 'Times New Roman', serif;
             --font-mono: 'JetBrains Mono', monospace;
         }
 
         body {
             background-color: var(--cx-dark);
-            color: #e0e0e0;
+            color: #e5e5e5;
             font-family: var(--font-ui);
             overflow-x: hidden;
             user-select: none;
-            /* Guilloché Pattern Background */
-            background-image: 
-                radial-gradient(circle at 50% 0%, #1a1a1a 0%, var(--cx-dark) 80%),
-                repeating-linear-gradient(45deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 1px, transparent 1px, transparent 10px);
+            background-image: radial-gradient(circle at 50% 0%, #111 0%, #030303 70%);
+            height: 100vh;
+            width: 100vw;
         }
 
-        /* --- KINETIC PHYSICS --- */
-        @keyframes entry-slam {
-            0% { opacity: 0; transform: translateY(-40px) scale(0.98); filter: blur(4px); }
-            60% { opacity: 1; transform: translateY(3px) scale(1.005); filter: blur(0); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
+        /* --- IMPACT DAMAGE PROTOCOL --- */
+        .impact-crash {
+            animation: crash-shake 0.5s var(--ease-impact) both;
+            color: #ff3333 !important;
+            text-shadow: 4px 4px 0px rgba(0,0,0,1), -2px -2px 10px rgba(255,0,0,0.5);
         }
         
+        @keyframes crash-shake {
+            10%, 90% { transform: translate3d(-2px, 2px, 0) rotate(-1deg); }
+            20%, 80% { transform: translate3d(4px, -2px, 0) rotate(2deg); }
+            30%, 50%, 70% { transform: translate3d(-6px, 4px, 0) rotate(-2deg); }
+            40%, 60% { transform: translate3d(6px, -4px, 0) rotate(2deg); }
+        }
+
+        .viewport-trauma { animation: viewport-shake 0.6s var(--ease-impact) both; }
+        @keyframes viewport-shake {
+            0% { transform: scale(1); }
+            10% { transform: scale(1.02) translate(-5px, 0); }
+            30% { transform: scale(1.02) translate(5px, 0); }
+            50% { transform: scale(1.02) translate(-5px, 0); }
+            100% { transform: scale(1); }
+        }
+
+        .currency-particle {
+            position: fixed; top: 70px; font-family: var(--font-mono); font-weight: bold;
+            pointer-events: none; z-index: 10000; opacity: 0;
+            text-shadow: 0 0 5px rgba(255, 50, 50, 0.5);
+        }
+        @keyframes hemorrhage {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; color: var(--cx-gold); }
+            50% { color: #ff3333; }
+            100% { transform: translateY(600px) rotate(720deg) scale(0.5); opacity: 0; color: #ff3333; }
+        }
+
+        /* --- CHAOS ENGINE STYLES (GRAVITY) --- */
+        .luminescence {
+            box-shadow: 0 0 30px rgba(197, 160, 89, 0.6), inset 0 0 10px rgba(197, 160, 89, 0.2) !important;
+            border-color: var(--cx-gold) !important;
+            animation: radioactive-gold 3s infinite ease-in-out;
+        }
+        @keyframes radioactive-gold {
+            0%, 100% { box-shadow: 0 0 15px rgba(197, 160, 89, 0.3); }
+            50% { box-shadow: 0 0 50px rgba(197, 160, 89, 0.8); }
+        }
+
+        .engraving-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 100000; pointer-events: none;
+            opacity: 0; transition: opacity 3s ease-in;
+            background: radial-gradient(circle, rgba(0,0,0,0.9) 20%, rgba(0,0,0,0.6) 100%);
+        }
+        .engraving-overlay.visible { opacity: 1; pointer-events: auto; }
+
+        .engraved-text {
+            font-family: var(--font-engrave);
+            font-size: 1.8rem; line-height: 1.6; max-width: 800px; text-align: center;
+            color: transparent;
+            background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            -webkit-background-clip: text; background-clip: text;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8), -1px -1px 1px rgba(255,255,255,0.1);
+            letter-spacing: 0.05em; padding: 2rem;
+            border-top: 1px solid rgba(197, 160, 89, 0.3);
+            border-bottom: 1px solid rgba(197, 160, 89, 0.3);
+        }
+
+        /* --- KINETIC ENTRY --- */
         .kinetic-entry {
-            animation: entry-slam 0.7s var(--ease-mechanism) forwards;
+            animation: slam-in 0.7s var(--ease-luxury) forwards;
             will-change: transform, opacity;
             border-left: 2px solid var(--cx-gold);
-            background: linear-gradient(90deg, rgba(197, 160, 89, 0.1) 0%, transparent 100%) !important;
+            background: linear-gradient(90deg, rgba(197, 160, 89, 0.15) 0%, transparent 100%) !important;
+        }
+        @keyframes slam-in {
+            0% { opacity: 0; transform: translateY(-50px) scale(0.9); filter: blur(5px); }
+            60% { opacity: 1; transform: translateY(5px) scale(1.01); filter: blur(0); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        .stagger-load {
-            animation: entry-slam 0.5s var(--ease-mechanism) forwards;
-            opacity: 0; 
-        }
-
-        /* Impact Shake */
-        .screen-shake { animation: shake-hard 0.5s cubic-bezier(.36,.07,.19,.97) both; }
-        @keyframes shake-hard {
-            10%, 90% { transform: translate3d(-2px, 0, 0); }
-            20%, 80% { transform: translate3d(4px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
-            40%, 60% { transform: translate3d(6px, 0, 0); }
-        }
-        .logo-crash { color: #ff3333 !important; text-shadow: 4px 4px 0px rgba(0,0,0,1); transform-origin: center; }
-
-        /* Currency Particles */
-        .impact-particle { 
-            position: fixed; top: 70px; color: var(--cx-gold); font-family: var(--font-mono); font-weight: bold;
-            animation: fall-spin 1.8s cubic-bezier(0.5, 0, 0.5, 1) forwards; 
-            text-shadow: 0 0 10px rgba(197, 160, 89, 0.6); pointer-events: none; z-index: 9999; 
-        }
-        @keyframes fall-spin { 
-            0% { transform: translateY(0) rotateY(0deg); opacity: 1; } 
-            100% { transform: translateY(600px) rotateY(720deg); opacity: 0; } 
-        }
-
-        /* --- CHRONOS DIAL (Ceramic & Gold) --- */
+        /* --- CHRONOS DIAL --- */
         .chronos-overlay {
             position: fixed; inset: 0; z-index: 20000;
-            background: rgba(8,8,8,0.98);
-            backdrop-filter: blur(20px);
+            background: rgba(5,5,5,0.98); backdrop-filter: blur(30px);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            opacity: 0; animation: fadeIn 0.6s forwards;
+            opacity: 0; animation: fadeIn 0.8s forwards;
         }
-        
         .complication-dial {
-            width: 380px; height: 380px;
-            border-radius: 50%;
-            /* Ceramic Bezel Look */
-            border: 1px solid rgba(255,255,255,0.1);
-            position: relative;
-            background: radial-gradient(circle at center, #111, #000);
-            box-shadow: 
-                0 0 0 1px #222,
-                0 0 0 10px #0a0a0a, /* Bezel */
-                0 20px 80px rgba(0,0,0,1), 
-                inset 0 0 60px rgba(0,0,0,0.8);
+            width: 380px; height: 380px; border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.1); position: relative;
+            background: radial-gradient(circle at center, #111 0%, #000 80%);
+            box-shadow: 0 0 0 1px #222, 0 0 0 12px #080808, 0 30px 80px rgba(0,0,0,1);
         }
-
         .marker { position: absolute; top: 10px; left: 50%; width: 2px; height: 12px; background: #444; transform-origin: 50% 180px; }
-        .marker.major { width: 4px; height: 24px; background: linear-gradient(to bottom, var(--cx-gold), #8a7020); box-shadow: 0 0 10px rgba(197, 160, 89, 0.3); }
-
+        .marker.major { width: 4px; height: 24px; background: linear-gradient(to bottom, var(--cx-gold), #8a7020); box-shadow: 0 0 15px rgba(197, 160, 89, 0.2); }
         .hand-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
         .luxury-hand {
-            position: absolute; bottom: 50%; left: 50%;
-            width: 14px; height: 155px;
-            /* Brushed Gold Finish */
+            position: absolute; bottom: 50%; left: 50%; width: 14px; height: 155px;
             background: linear-gradient(90deg, #7a5e25 40%, var(--cx-gold) 50%, #fff 55%, var(--cx-gold) 60%);
-            transform-origin: bottom center;
-            clip-path: polygon(50% 0, 100% 85%, 50% 100%, 0 85%);
-            filter: drop-shadow(0 0 15px rgba(0,0,0,0.9));
-            z-index: 50;
+            transform-origin: bottom center; clip-path: polygon(50% 0, 100% 85%, 50% 100%, 0 85%);
+            filter: drop-shadow(0 0 20px rgba(0,0,0,0.9)); z-index: 50;
         }
-        /* Heavy Knob */
         .hand-knob {
-            position: absolute; top: 25px; left: 50%; width: 90px; height: 90px; 
-            background: radial-gradient(circle, rgba(197, 160, 89, 0.05), transparent); 
-            border-radius: 50%; transform: translateX(-50%); 
-            cursor: grab; pointer-events: auto; z-index: 100;
-            border: 1px dashed rgba(197, 160, 89, 0.2);
-            transition: all 0.3s ease;
+            position: absolute; top: 25px; left: 50%; width: 100px; height: 100px;
+            background: radial-gradient(circle, rgba(197, 160, 89, 0.05), transparent);
+            border-radius: 50%; transform: translateX(-50%); cursor: grab; pointer-events: auto; z-index: 100;
+            border: 1px dashed rgba(197, 160, 89, 0.2); transition: all 0.2s ease;
         }
-        .hand-knob:hover { background: radial-gradient(circle, rgba(197, 160, 89, 0.15), transparent); border-color: var(--cx-gold); }
+        .hand-knob:hover { background: radial-gradient(circle, rgba(197, 160, 89, 0.2), transparent); border-color: var(--cx-gold); box-shadow: 0 0 30px rgba(197, 160, 89, 0.3); }
         .hand-knob:active { cursor: grabbing; scale: 0.95; }
-        
-        /* Doctrine Text */
-        .doctrine-container {
-            margin-top: 4rem; min-height: 100px; display: flex; align-items: center; justify-content: center;
-            max-width: 600px; text-align: center;
-        }
-        .doctrine-text {
-            font-family: var(--font-lux); color: #fff; font-size: 1.5rem; 
-            text-shadow: 0 0 30px rgba(197, 160, 89, 0.4); 
-            font-style: italic; line-height: 1.4;
-            animation: engrave 0.6s var(--ease-mechanism);
-        }
-        @keyframes engrave { from { opacity: 0; transform: translateY(10px) scale(0.95); filter: blur(4px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+        .doctrine-container { margin-top: 4rem; height: 120px; display: flex; align-items: center; justify-content: center; max-width: 650px; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .doctrine-text { font-family: var(--font-lux); color: #fff; font-size: 1.6rem; text-shadow: 0 0 30px rgba(197, 160, 89, 0.4); font-style: italic; line-height: 1.4; animation: engrave 0.8s var(--ease-luxury); }
+        @keyframes engrave { 0% { opacity: 0; transform: translateY(10px); filter: blur(5px); } 100% { opacity: 1; transform: translateY(0); filter: blur(0); } }
 
-        /* --- UI COMPONENTS --- */
-        .sapphire-panel {
-            background: var(--cx-panel); backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.05);
-            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.05);
-            transition: all 0.3s ease;
-        }
-        .sapphire-panel:hover { border-color: rgba(197, 160, 89, 0.3); box-shadow: 0 20px 60px -10px rgba(0,0,0,0.9); }
-
-        /* Storage Indicator Pulse */
-        @keyframes heartbeat { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; text-shadow: 0 0 10px var(--cx-green); } }
-        .storage-pulse { animation: heartbeat 3s infinite ease-in-out; }
-
+        /* --- UI UTILS --- */
+        .sapphire-panel { background: var(--cx-glass); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 20px 50px -10px rgba(0,0,0,0.8); transition: all 0.3s ease; }
+        .sapphire-panel:hover { border-color: rgba(197, 160, 89, 0.3); }
         .power-track { position: fixed; top: 0; left: 0; width: 100%; height: 2px; background: #111; z-index: 50; }
-        .power-fill { height: 100%; background: linear-gradient(90deg, var(--cx-green), var(--cx-gold)); box-shadow: 0 0 20px var(--cx-green); transition: width 1.5s var(--ease-mechanism); }
-
-        /* Presentation Mode */
-        body.presentation-mode .operational-tool {
-            opacity: 0; pointer-events: none; max-height: 0; margin: 0 !important; padding: 0 !important; overflow: hidden;
-            transition: all 0.8s var(--ease-mechanism);
-        }
-        body.presentation-mode .main-grid { display: flex; flex-direction: column; align-items: center; max-width: 800px; margin: 0 auto; }
-        body.presentation-mode .incident-card { border-bottom: 1px solid rgba(255,255,255,0.05); background: transparent; box-shadow: none; margin-bottom: 0; border-left: none !important; padding-left: 0; }
-
-        /* Toxic Asset */
+        .power-fill { height: 100%; background: linear-gradient(90deg, var(--cx-green), var(--cx-gold)); box-shadow: 0 0 15px var(--cx-green); transition: width 1s ease; }
         .toxic-asset { border-left: 3px solid var(--cx-rot) !important; background: linear-gradient(90deg, rgba(139,0,0,0.15), transparent) !important; }
         .toxic-asset h3 { text-decoration: line-through; text-decoration-color: var(--cx-rot); opacity: 0.6; color: #ff6b6b; }
-
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes warp-out { 
-            0% { transform: scale(1); filter: hue-rotate(0deg); } 
-            50% { transform: scale(1.05) skew(5deg); filter: hue-rotate(180deg) invert(1); } 
-            100% { transform: scale(1); filter: hue-rotate(0deg); } 
-        }
-        .warp-effect { animation: warp-out 1.2s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
-
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: #000; }
-        ::-webkit-scrollbar-thumb { background: #333; border: 1px solid #000; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--cx-gold); }
+        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: #000; } ::-webkit-scrollbar-thumb { background: #333; border: 1px solid #000; } ::-webkit-scrollbar-thumb:hover { background: var(--cx-gold); }
     </style>
 </head>
 <body>
     <div id="root"></div>
 
     <script type="text/babel">
-        // --- ICONS (Sharp & Precise) ---
+        // --- ICONS ---
         const Icon = ({ path, className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="square" strokeLinejoin="miter" className={className}><path d={path} /></svg>;
         const paths = {
             watch: "M12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2zm0 18c4.41 0 8-3.59 8-8s-3.59-8-8-8-8 3.59-8 8 3.59 8 8 8zm-1-13h2v6l5.25 3.15-.75 1.23-6.5-3.88V7z",
@@ -203,10 +188,10 @@
             lock: "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z",
             check: "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
             sync: "M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z",
-            db: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8 3.59 8 8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"
+            upload: "M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"
         };
 
-        const MagneticButton = ({ children, onClick, className, variant = 'primary', title }) => {
+        const MagneticButton = ({ children, onClick, className, variant = 'primary', title, component: Component = 'button', ...props }) => {
             const btnRef = React.useRef(null);
             const handleMouseMove = (e) => {
                 const rect = btnRef.current.getBoundingClientRect();
@@ -217,33 +202,26 @@
             const handleMouseLeave = () => { btnRef.current.style.transform = `translate(0,0)`; };
             const base = "relative transition-all duration-300 transform active:scale-95 flex items-center justify-center gap-2 uppercase tracking-widest text-[10px] font-bold select-none border rounded-sm";
             const variants = {
-                primary: "bg-[#081a10] text-[#00A651] border-[#00A651] hover:bg-[#00A651] hover:text-white shadow-[0_0_20px_rgba(0,166,81,0.1)]",
+                primary: "bg-[#0a1a0f] text-[#00A651] border-[#00A651] hover:bg-[#00A651] hover:text-white shadow-[0_0_20px_rgba(0,166,81,0.1)]",
                 gold: "bg-[#1a1205] text-[#C5A059] border-[#C5A059] hover:bg-[#C5A059] hover:text-black shadow-[0_0_20px_rgba(197,160,89,0.15)]",
                 secondary: "bg-transparent text-gray-500 border-gray-800 hover:border-white hover:text-white",
                 icon: "w-8 h-8 rounded-full border-gray-800 text-gray-600 hover:text-[#C5A059] hover:border-[#C5A059] hover:bg-[#C5A059]/10"
             };
-            return <button ref={btnRef} onClick={onClick} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} className={`${base} ${variants[variant]} ${className}`} title={title}>{children}</button>;
+            return React.createElement(Component, { ref: btnRef, onClick, onMouseMove: handleMouseMove, onMouseLeave: handleMouseLeave, className: `${base} ${variants[variant]} ${className}`, title, ...props }, children);
         };
 
-        // --- DOCTRINE QUOTES ---
+        // --- HEAVY CHRONOS COMPLICATION ---
         const DOCTRINE_QUOTES = [
-            "Präzision ist kein Zufall, sondern eine Haltung.",
-            "Luxus ist die totale Verweigerung von Kompromissen.",
-            "Geduld ist eine Tugend. Im Service ein Versagen.",
-            "Zeit ist der wahre Luxus. Verschwende ihn nicht.",
-            "Eine verspätete Lieferung ist ein gebrochenes Versprechen.",
-            "Wir verkaufen keine Uhren. Wir verkaufen Zeit.",
-            "Der Standard ist Perfektion. Alles darunter ist inakzeptabel.",
-            "Proaktivität ist der Puls des Service.",
-            "Wir lösen Probleme im Jetzt.",
-            "Exzellenz ist die Summe der Details."
+            "Präzision ist kein Zufall, sondern eine Haltung.", "Luxus ist die totale Verweigerung von Kompromissen.",
+            "Geduld ist eine Tugend. Im Service ein Versagen.", "Zeit ist der wahre Luxus. Verschwende ihn nicht.",
+            "Eine verspätete Lieferung ist ein gebrochenes Versprechen.", "Wir verkaufen keine Uhren. Wir verkaufen Zeit.",
+            "Der Standard ist Perfektion. Alles darunter ist inakzeptabel.", "Proaktivität ist der Puls des Service.",
+            "Wir lösen Probleme im Jetzt.", "Exzellenz ist die Summe der Details."
         ];
 
-        // --- HEAVY PHYSICS COMPLICATION ---
         const ChronosComplication = ({ onComplete }) => {
             const [quote, setQuote] = React.useState(DOCTRINE_QUOTES[0]);
             const [rotation, setRotation] = React.useState(0);
-            
             const targetRotation = React.useRef(0);
             const currentRotation = React.useRef(0);
             const velocity = React.useRef(0);
@@ -254,21 +232,13 @@
             React.useEffect(() => {
                 let frame;
                 const loop = () => {
-                    const springK = 0.05; 
-                    const damping = 0.85; 
+                    const springK = 0.05; const damping = 0.85; 
                     const diff = targetRotation.current - currentRotation.current;
-                    const acceleration = diff * springK;
-                    velocity.current = (velocity.current + acceleration) * damping;
+                    velocity.current = (velocity.current + diff * springK) * damping;
                     currentRotation.current += velocity.current;
                     setRotation(currentRotation.current);
-
-                    const idx = Math.floor(Math.abs(currentRotation.current) / 36) % DOCTRINE_QUOTES.length;
-                    setQuote(DOCTRINE_QUOTES[idx]);
-
-                    if (Math.abs(currentRotation.current) >= 360 && Math.abs(diff) < 1 && !isDragging.current) {
-                        onComplete();
-                        return;
-                    }
+                    setQuote(DOCTRINE_QUOTES[Math.floor(Math.abs(currentRotation.current) / 36) % DOCTRINE_QUOTES.length]);
+                    if (Math.abs(currentRotation.current) >= 360 && Math.abs(diff) < 1 && !isDragging.current) { onComplete(); return; }
                     frame = requestAnimationFrame(loop);
                 };
                 frame = requestAnimationFrame(loop);
@@ -276,29 +246,20 @@
             }, [onComplete]);
 
             const getAngle = (e) => {
-                if(!centerRef.current) return 0;
                 const rect = centerRef.current.getBoundingClientRect();
                 const x = e.clientX - (rect.left + rect.width/2);
                 const y = e.clientY - (rect.top + rect.height/2);
                 return Math.atan2(y, x) * (180 / Math.PI) + 90;
             };
 
-            const handleDown = (e) => {
-                e.stopPropagation(); e.preventDefault();
-                isDragging.current = true;
-                lastMouseAngle.current = getAngle(e);
-            };
-
+            const handleDown = (e) => { e.stopPropagation(); e.preventDefault(); isDragging.current = true; lastMouseAngle.current = getAngle(e); };
             const handleMove = (e) => {
                 if (!isDragging.current) return;
                 const angle = getAngle(e);
                 let delta = angle - lastMouseAngle.current;
-                if (delta < -180) delta += 360;
-                if (delta > 180) delta -= 360;
-                targetRotation.current += delta;
-                lastMouseAngle.current = angle;
+                if (delta < -180) delta += 360; if (delta > 180) delta -= 360;
+                targetRotation.current += delta; lastMouseAngle.current = angle;
             };
-
             const handleUp = () => { isDragging.current = false; };
 
             React.useEffect(() => {
@@ -311,10 +272,7 @@
                     <h2 className="text-[#C5A059] font-lux text-2xl mb-12 tracking-[0.3em] uppercase opacity-80">Manual Synchronization</h2>
                     <div className="complication-dial" ref={centerRef} onMouseDown={handleDown} style={{cursor: isDragging.current ? 'grabbing' : 'grab'}}>
                         {Array.from({length: 12}).map((_, i) => <div key={i} className={`marker ${i%3===0?'major':''}`} style={{transform: `rotate(${i*30}deg)`}} />)}
-                        <div className="hand-container" style={{transform: `rotate(${rotation}deg)`}}>
-                            <div className="luxury-hand" />
-                            <div className="hand-knob" />
-                        </div>
+                        <div className="hand-container" style={{transform: `rotate(${rotation}deg)`}}><div className="luxury-hand" /><div className="hand-knob" /></div>
                     </div>
                     <div className="doctrine-container"><p className="doctrine-text" key={quote}>"{quote}"</p></div>
                     <p className="text-[#666] font-mono text-[9px] mt-4 tracking-widest uppercase">Drag the dial 360° to acknowledge</p>
@@ -326,10 +284,10 @@
         const EscalationCockpit = () => {
             const [cases, setCases] = React.useState(() => {
                 try { 
-                    const v18 = localStorage.getItem('cx_data_v18'); if (v18) return JSON.parse(v18).map(c=>({...c, isNew:false}));
+                    const v21 = localStorage.getItem('cx_data_v21'); if (v21) return JSON.parse(v21).map(c=>({...c, isNew:false}));
+                    const v20 = localStorage.getItem('cx_data_v20'); if (v20) return JSON.parse(v20).map(c=>({...c, isNew:false}));
+                    const v19 = localStorage.getItem('cx_data_v19'); if (v19) return JSON.parse(v19).map(c=>({...c, isNew:false}));
                     const v17 = localStorage.getItem('cx_data_v17'); if (v17) return JSON.parse(v17).map(c=>({...c, isNew:false}));
-                    const v16 = localStorage.getItem('cx_data_v16'); if (v16) return JSON.parse(v16).map(c=>({...c, isNew:false}));
-                    const v15 = localStorage.getItem('cx_data_v15'); if (v15) return JSON.parse(v15).map(c=>({...c, isNew:false}));
                     return [];
                 } catch { return []; }
             });
@@ -338,25 +296,28 @@
             const [editingId, setEditingId] = React.useState(null);
             const [editFormData, setEditFormData] = React.useState(null);
             
-            // Interaction States
+            // UI States
             const [showChronos, setShowChronos] = React.useState(false);
             const [warpEffect, setWarpEffect] = React.useState(false);
-            const [screenShake, setScreenShake] = React.useState(false);
             const [presentationMode, setPresentationMode] = React.useState(false);
             const [konamiIntro, setKonamiIntro] = React.useState(false);
             const [impactActive, setImpactActive] = React.useState(false);
             const [showMindfulness, setShowMindfulness] = React.useState(false);
             const [secretCount, setSecretCount] = React.useState(0);
-            const [showSecret, setShowSecret] = React.useState(false);
             const [activePhoneId, setActivePhoneId] = React.useState(null);
             const [autoSaveTrigger, setAutoSaveTrigger] = React.useState(false);
+            
+            // IMPACT & CHAOS
+            const [impactKey, setImpactKey] = React.useState(0); 
             const [particles, setParticles] = React.useState([]);
+            const [showChaos, setShowChaos] = React.useState(false); // GRAVITY EASTER EGG STATE
+
+            const fileInputRef = React.useRef(null);
 
             React.useEffect(() => {
                 const cleanCases = cases.map(({isNew,...r})=>r);
-                localStorage.setItem('cx_data_v18', JSON.stringify(cleanCases));
-                setAutoSaveTrigger(true);
-                setTimeout(() => setAutoSaveTrigger(false), 2000);
+                localStorage.setItem('cx_data_v21', JSON.stringify(cleanCases));
+                setAutoSaveTrigger(true); setTimeout(() => setAutoSaveTrigger(false), 2000);
             }, [cases]);
 
             React.useEffect(() => {
@@ -364,6 +325,44 @@
                 const h = (e) => { if(e.key===k[i]){ i++; if(i===k.length){ setKonamiIntro(true); setTimeout(() => {setKonamiIntro(false); setPresentationMode(p=>!p);}, 3000); i=0; } } else i=0; };
                 window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
             }, []);
+
+            // --- CHAOS ENGINE (Gravity Protocol) ---
+            React.useEffect(() => {
+                if (!showChaos) return;
+                const engine = {
+                    elements: [], running: true,
+                    init: () => {
+                        const targets = document.querySelectorAll('.sapphire-panel, header, .power-track');
+                        targets.forEach(el => {
+                            const rect = el.getBoundingClientRect();
+                            const obj = { el, x: rect.left, y: rect.top, vx: (Math.random()-0.5)*2, vy: 0, rotation: 0, vr: (Math.random()-0.5)*5, mass: 1+Math.random(), width: rect.width, height: rect.height, settled: false };
+                            el.style.position = 'fixed'; el.style.left = '0'; el.style.top = '0'; el.style.width = obj.width+'px'; el.style.height = obj.height+'px';
+                            el.style.transform = `translate(${obj.x}px, ${obj.y}px)`; el.style.zIndex = '9999'; el.style.transition = 'none';
+                            engine.elements.push(obj);
+                        });
+                    },
+                    update: () => {
+                        if (!engine.running) return;
+                        const gravity = 0.5; const friction = 0.98; const floor = window.innerHeight; const bounce = -0.4;
+                        let allSettled = true;
+                        engine.elements.forEach(obj => {
+                            if (obj.settled) return;
+                            obj.vy += gravity * obj.mass; obj.x += obj.vx; obj.y += obj.vy; obj.rotation += obj.vr;
+                            if (obj.y + obj.height > floor) {
+                                obj.y = floor - obj.height; obj.vy *= bounce; obj.vx *= 0.8; obj.vr *= 0.8;
+                                if (Math.abs(obj.vy) < 1 && Math.abs(obj.vx) < 0.1) {
+                                    obj.settled = true; obj.el.classList.add('luminescence');
+                                }
+                            } else { allSettled = false; }
+                            obj.el.style.transform = `translate(${obj.x}px, ${obj.y}px) rotate(${obj.rotation}deg)`;
+                        });
+                        if (!allSettled) requestAnimationFrame(engine.update);
+                        else setTimeout(() => document.getElementById('chaos-text')?.classList.add('visible'), 500);
+                    }
+                };
+                engine.init(); engine.update();
+                return () => { engine.running = false; };
+            }, [showChaos]);
 
             const { liability, power } = React.useMemo(() => {
                 let l=0, r=0; cases.forEach(c => { l += parseFloat(c.amount||0); if(['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority)) r++; });
@@ -382,66 +381,58 @@
                 }
 
                 if(['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(formData.priority)) {
-                    setScreenShake(true); setImpactActive(true);
-                    setParticles(Array.from({length: 20}));
-                    setTimeout(() => { setScreenShake(false); setImpactActive(false); setParticles([]); }, 1500);
+                    setImpactKey(Date.now()); setParticles(Array.from({length: 25}));
+                    setTimeout(() => { setParticles([]); }, 2000);
                 }
 
                 const newCase = { ...formData, caseNumber: ref, amount: amt, id: Date.now().toString(), dateAdded: new Date().toISOString(), calls: 0, isNew: true };
-                
                 setTimeout(() => setCases(prev => prev.map(c => c.id === newCase.id ? {...c, isNew: false} : c)), 2000);
                 setCases(prev => [newCase, ...prev]);
-
                 if((cases.length+1)%5===0) setShowMindfulness(true);
                 setFormData({ name: '', caseNumber: '', amount: '', type: 'Refund (Cancellation)', priority: 'Normal', waitingSince: '', context: '', edd: '' });
             };
 
             const onChronosDone = () => { setShowChronos(false); setWarpEffect(true); setTimeout(() => setWarpEffect(false), 1200); };
             const formatEUR = (v) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(v);
-            
-            // CRUD
             const startEdit = (c) => { setEditingId(c.id); setEditFormData({...c}); };
             const saveEdit = () => { const a = String(editFormData.amount).replace(',','.').replace(/[^0-9.]/g,''); setCases(cases.map(c => c.id===editingId ? {...editFormData, amount: a} : c)); setEditingId(null); };
             const deleteCase = (id) => { if(confirm('Löschen?')) setCases(cases.filter(c => c.id !== id)); };
             const addCall = (id) => { setCases(cases.map(c => c.id===id ? {...c, calls:(c.calls||0)+1} : c)); setActivePhoneId(id); setTimeout(() => setActivePhoneId(null), 500); if(Math.random()<0.1) window.open('https://mfbc.us/m/ahpwvtg', '_blank'); };
-            const exportCSV = () => {
-                const csv = ["Ref,Name,Amt,Prio,Type,Since,Context,EDD,Calls", ...cases.map(c => `${c.caseNumber},"${c.name}",${c.amount},${c.priority},${c.type},${c.waitingSince},"${c.context}",${c.edd||''},${c.calls||0}`)].join("\n");
-                const l = document.createElement("a"); l.href = encodeURI("data:text/csv;charset=utf-8,"+csv); l.download = `CX_${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(l); l.click(); document.body.removeChild(l);
-            };
-            const genBrief = () => {
-                const p = cases.filter(c => ['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority));
-                let t = `Betreff: Eskalations-Report ${new Date().toLocaleDateString('de-DE')}\n\nHi,\n\nbitte um Prio-Prüfung:\n\n`;
-                if(p.length===0) t+="(Alles ruhig)\n\n";
-                p.forEach((c, i) => t+=`${i+1}. [${c.priority}] ${c.name} (${c.caseNumber}) | ${formatEUR(c.amount)}\n   - ${c.type}\n   - ${c.context}\n\n`);
-                return t+"VG";
-            };
-
+            const exportCSV = () => { const csv = ["Ref,Name,Amt,Prio,Type,Since,Context,EDD,Calls", ...cases.map(c => `${c.caseNumber},"${c.name}",${c.amount},${c.priority},${c.type},${c.waitingSince},"${c.context}",${c.edd||''},${c.calls||0}`)].join("\n"); const l = document.createElement("a"); l.href = encodeURI("data:text/csv;charset=utf-8,"+csv); l.download = `CX_${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(l); l.click(); document.body.removeChild(l); };
+            const handleImport = (e) => { const f = e.target.files[0]; if(!f)return; const r = new FileReader(); r.onload=(ev)=>{ const lines=ev.target.result.split('\n'); const newC=[]; for(let i=1;i<lines.length;i++){ if(!lines[i].trim())continue; const c=lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/); if(c.length>=7){ const cl=(s)=>s?s.replace(/^"|"$/g,''):''; if(!cases.some(x=>x.caseNumber===cl(c[0]))) newC.push({id:Date.now()+Math.random(),caseNumber:cl(c[0]),name:cl(c[1]),amount:cl(c[2]),priority:cl(c[3]),type:cl(c[4]),waitingSince:cl(c[5]),context:cl(c[6]),edd:cl(c[7]),calls:parseInt(cl(c[8])||'0'),isNew:true}); } } if(newC.length>0) setCases(p=>[...newC,...p]); }; r.readAsText(f); e.target.value=''; };
+            const genBrief = () => { const p = cases.filter(c => ['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority)); let t = `Betreff: Eskalations-Report ${new Date().toLocaleDateString('de-DE')}\n\nHi,\n\nbitte um Prio-Prüfung:\n\n`; if(p.length===0) t+="(Alles ruhig)\n\n"; p.forEach((c, i) => t+=`${i+1}. [${c.priority}] ${c.name} (${c.caseNumber}) | ${formatEUR(c.amount)}\n   - ${c.type}\n   - ${c.context}\n\n`); return t+"VG"; };
             const sorted = [...cases].sort((a,b) => { const s = p => p.includes('Legal')?2:p.includes('Trustpilot')?1:0; return s(b.priority)-s(a.priority) || parseFloat(b.amount)-parseFloat(a.amount); });
 
             return (
-                <div className={`min-h-screen pb-20 relative ${warpEffect ? 'warp-effect' : ''} ${screenShake ? 'screen-shake' : ''}`}>
+                <div className={`min-h-screen pb-20 relative ${warpEffect ? 'warp-effect' : ''} ${particles.length > 0 ? 'viewport-trauma' : ''}`}>
                     {showChronos && <ChronosComplication onComplete={onChronosDone} />}
                     {konamiIntro && <div className="fixed inset-0 z-[10000] bg-black flex flex-col items-center justify-center"><h1 className="text-4xl md:text-6xl text-[#C5A059] font-lux italic text-center px-4 animate-[fadeIn_2s_ease-out]">"True luxury is the mastery of time."</h1></div>}
-                    {particles.length > 0 && particles.map((_,i) => <div key={i} className="impact-particle" style={{left:`${15+Math.random()*25}%`, animationDelay:`${Math.random()*0.3}s`}}>{Math.random()>0.5?'€':'⚠️'}</div>)}
+                    
+                    {/* CHAOS TEXT OVERLAY */}
+                    <div id="chaos-text" className="engraving-overlay">
+                        <p className="engraved-text">
+                            "That's why I need training in Cybersecurity cause I don't believe anything is safe, it's just a matter of time and who is trying to crack the system. Therefore, that's my best take on Cybersecurity."
+                        </p>
+                    </div>
+
+                    {particles.length > 0 && particles.map((_,i) => <div key={i} className="currency-particle" style={{left:`${15+Math.random()*30}%`, animation: `hemorrhage ${1+Math.random()}s forwards`}}>{Math.random()>0.5?'€':'⚠️'}</div>)}
 
                     <div className="power-track operational-tool"><div className="power-fill" style={{width: `${power}%`}}></div></div>
 
                     <header className="sticky top-0 z-50 sapphire-panel mb-10 border-b border-gray-800 transition-all duration-700">
                         <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
                             <div className="flex items-center gap-5">
-                                <div className={`p-2 border border-[#222] bg-[#050505] rounded-sm cursor-pointer hover:border-[#C5A059] transition-colors ${impactActive ? 'logo-crash' : ''}`}><Icon path={paths.watch} className="w-5 h-5 text-[#C5A059]" /></div>
+                                <div key={impactKey} className={`p-2 border border-[#222] bg-[#050505] rounded-sm cursor-pointer hover:border-[#C5A059] transition-colors ${particles.length > 0 ? 'impact-crash' : ''}`}><Icon path={paths.watch} className="w-5 h-5 text-[#C5A059]" /></div>
                                 <div>
                                     <h1 className="text-xl text-white font-lux tracking-wider cursor-pointer flex items-baseline">
                                         <a href="https://www.chronext.de" target="_blank" className="hover:text-[#C5A059] transition-colors">CHRONEXT</a>
-                                        <span className="text-[10px] font-sans text-gray-500 tracking-[0.2em] ml-3 hover:text-white operational-tool" onClick={(e) => { e.preventDefault(); setSecretCount(p=>p+1); if(secretCount+1===5) setShowSecret(true); }}>CONFIDENTIAL</span>
+                                        <span className="text-[10px] font-sans text-gray-500 tracking-[0.2em] ml-3 hover:text-white operational-tool" onClick={(e) => { e.preventDefault(); setSecretCount(p=>p+1); if(secretCount+1===5) setShowChaos(true); }}>CONFIDENTIAL</span>
                                     </h1>
                                     <div className="flex items-center gap-4 mt-1">
-                                        {/* STORAGE INDICATOR RESTORED */}
-                                        <p className={`text-[9px] font-mono text-[#00A651] uppercase flex items-center gap-2 operational-tool ${autoSaveTrigger ? 'storage-pulse' : ''}`}>
-                                            <Icon path={paths.db} className="w-3 h-3" /> 
-                                            {autoSaveTrigger ? 'SYNCING...' : 'LOCAL STORAGE: ACTIVE'}
+                                        <p className="text-[9px] font-mono text-[#00A651] uppercase flex items-center gap-2 operational-tool">
+                                            {autoSaveTrigger ? <Icon path={paths.sync} className="w-3 h-3 animate-spin" /> : <Icon path={paths.save} className="w-3 h-3" />} {autoSaveTrigger ? 'SYNCING...' : 'LOCAL PERSISTENCE: V21'}
                                         </p>
-                                        <span className={`text-[9px] font-mono transition-colors duration-500 ${screenShake ? 'text-red-500 font-bold' : 'text-[#C5A059]'}`}>| LIABILITY: {formatEUR(liability)}</span>
+                                        <span className={`text-[9px] font-mono transition-colors duration-200 ${particles.length > 0 ? 'text-red-600 font-bold scale-110' : 'text-[#C5A059]'}`}>| LIABILITY: {formatEUR(liability)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -451,13 +442,12 @@
 
                     <main className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-10 relative z-10 main-grid">
                         <div className={`space-y-10 ${presentationMode ? 'w-full' : 'lg:col-span-2'}`}>
-                            
                             <section className="sapphire-panel p-8 relative group operational-tool">
                                 <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none transition-opacity group-hover:opacity-10"><Icon path={paths.watch} className="w-48 h-48 text-white" /></div>
                                 <div className="flex items-center gap-3 mb-8 border-b border-gray-800 pb-4"><span className="w-0.5 h-4 bg-[#C5A059]"></span><h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#C5A059]">New Complication</h2></div>
                                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6 relative z-10">
                                     <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Kunde</label><input className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none font-lux italic transition-colors" placeholder="Name" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} /></div>
-                                    <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Ref ID (Auto)</label><input className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none font-mono" placeholder="X../SR..." value={formData.caseNumber} onChange={e => setFormData({...formData, caseNumber: e.target.value})} /></div>
+                                    <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Ref ID (Auto)</label><input className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none font-mono" placeholder="Generiert..." value={formData.caseNumber} onChange={e => setFormData({...formData, caseNumber: e.target.value})} /></div>
                                     <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Betrag</label><input type="number" className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none font-mono" placeholder="0.00" value={formData.amount} onChange={e => setFormData({...formData, amount: e.target.value})} /></div>
                                     <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Prio</label><select className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none" value={formData.priority} onChange={e => setFormData({...formData, priority: e.target.value})}><option>Normal</option><option>Agitated</option><option>Trustpilot Risk</option><option>Legal Threat</option><option>Legal Action Initiated</option></select></div>
                                     <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Typ</label><select className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none" value={formData.type} onChange={e => setFormData({...formData, type: e.target.value})}><option>Refund (Cancellation)</option><option>Payout (Sale)</option><option>Delivery Issue</option><option>Service Delay</option><option>Other</option></select></div>
@@ -474,7 +464,6 @@
                                     let isToxic = false;
                                     if(c.waitingSince) { if(Math.ceil(Math.abs(new Date() - new Date(c.waitingSince))/86400000) > 90) isToxic = true; }
                                     const animClass = c.isNew ? 'kinetic-entry' : 'stagger-load';
-                                    
                                     return (
                                         <div key={c.id} className={`incident-card sapphire-panel p-6 relative ${isToxic ? 'toxic-asset' : ''} ${animClass}`} style={{animationDelay: c.isNew?'0ms':`${i*50}ms`}}>
                                             <div className="flex justify-between items-start">
@@ -483,6 +472,7 @@
                                                         {['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority) && <Icon path={paths.shield} className="w-3 h-3 text-red-500" />}
                                                         <span className={`text-[9px] uppercase font-bold tracking-widest px-2 py-0.5 border ${c.priority.includes('Legal') ? 'border-red-500 text-red-500' : 'border-gray-700 text-gray-500'}`}>{c.priority}</span>
                                                         <span className="text-[10px] font-mono text-gray-600">{c.waitingSince}</span>
+                                                        {isToxic && <span className="text-[9px] font-bold text-red-800 border border-red-900 px-1 bg-black animate-pulse">TOXIC ASSET</span>}
                                                     </div>
                                                     <h3 className="text-2xl text-white font-lux">{c.name}</h3>
                                                     <p className="text-[10px] font-mono text-[#C5A059] uppercase tracking-wider">{c.caseNumber} // {c.type}</p>
@@ -511,7 +501,10 @@
                                 <div className="bg-[#080808] p-4 border border-gray-800 h-64 overflow-y-auto mb-4 font-mono text-[10px] text-gray-400 leading-relaxed whitespace-pre-wrap">{genBrief()}</div>
                                 <MagneticButton onClick={() => navigator.clipboard.writeText(genBrief())} variant="secondary" className="w-full py-3"><Icon path={paths.copy} className="w-4 h-4 mr-2" /> TEXT KOPIEREN</MagneticButton>
                             </div>
-                            <MagneticButton onClick={exportCSV} variant="gold" className="w-full py-4 text-center"><Icon path={paths.download} className="w-4 h-4 mr-2" /> EXPORT CSV</MagneticButton>
+                            <div className="flex gap-2">
+                                <MagneticButton onClick={exportCSV} variant="gold" className="flex-1 py-4 text-center"><Icon path={paths.download} className="w-4 h-4 mr-2" /> EXPORT</MagneticButton>
+                                <MagneticButton onClick={() => fileInputRef.current.click()} variant="secondary" className="w-16 py-4" title="Import CSV"><Icon path={paths.upload} className="w-4 h-4" /><input type="file" ref={fileInputRef} onChange={handleImport} className="hidden" accept=".csv" /></MagneticButton>
+                            </div>
                             <div className="sapphire-panel p-6 opacity-70 hover:opacity-100 transition-opacity">
                                 <h4 className="text-[10px] font-mono text-gray-500 uppercase mb-4 border-b border-gray-800 pb-2">Rules of Engagement</h4>
                                 <ul className="space-y-3 text-[11px] text-gray-400 font-mono"><li className="flex gap-3 items-start"><span className="text-red-500 font-bold">✕</span><span>Keine Rechtfertigungen.</span></li><li className="flex gap-3 items-start"><span className="text-red-500 font-bold">✕</span><span>Keine technischen Details.</span></li><li className="flex gap-3 items-start"><span className="text-[#00A651] font-bold">01</span><span>Emotion validieren.</span></li><li className="flex gap-3 items-start"><span className="text-[#00A651] font-bold">02</span><span>Grenze ziehen.</span></li><li className="flex gap-3 items-start"><span className="text-[#C5A059] font-bold">03</span><span>Ich bin das Medium.</span></li></ul>
@@ -521,7 +514,6 @@
 
                     {editingId && editFormData && <div className="fixed inset-0 z-[10000] bg-black/95 flex items-center justify-center backdrop-blur-md"><div className="sapphire-panel p-8 w-full max-w-2xl border border-[#C5A059]/50 relative" onClick={e => e.stopPropagation()}><h2 className="text-xl font-lux text-white mb-6 tracking-wide flex items-center gap-3"><span className="text-[#C5A059]">///</span> CASE FILE UPDATE</h2><div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8"><div className="space-y-1"><label className="text-[9px] uppercase text-gray-500">Kunde</label><input className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white" value={editFormData.name} onChange={e => setEditFormData({...editFormData, name: e.target.value})} /></div><div className="space-y-1"><label className="text-[9px] uppercase text-gray-500">Betrag</label><input className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white font-mono" value={editFormData.amount} onChange={e => setEditFormData({...editFormData, amount: e.target.value})} /></div><div className="space-y-1"><label className="text-[9px] uppercase text-gray-500">Status</label><select className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white" value={editFormData.priority} onChange={e => setEditFormData({...editFormData, priority: e.target.value})}><option>Normal</option><option>Agitated</option><option>Trustpilot Risk</option><option>Legal Threat</option><option>Legal Action Initiated</option></select></div><div className="space-y-1"><label className="text-[9px] uppercase text-gray-500">Seit</label><input type="date" className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white font-mono" value={editFormData.waitingSince} onChange={e => setEditFormData({...editFormData, waitingSince: e.target.value})} /></div><div className="col-span-2 space-y-1"><label className="text-[9px] uppercase text-gray-500">Kontext Update</label><input className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white font-lux italic" value={editFormData.context} onChange={e => setEditFormData({...editFormData, context: e.target.value})} /></div></div><div className="flex justify-end gap-4"><MagneticButton variant="secondary" onClick={() => setEditingId(null)} className="px-6 py-2">CANCEL</MagneticButton><MagneticButton variant="gold" onClick={saveEdit} className="px-6 py-2">CONFIRM UPDATE</MagneticButton></div></div></div>}
                     {showMindfulness && <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center backdrop-blur-xl animate-[fadeIn_0.5s_ease-out]" onClick={() => setShowMindfulness(false)}><div className="text-center p-10 border border-[#00A651]/20 rounded-full w-[500px] h-[500px] flex flex-col items-center justify-center relative overflow-hidden" onClick={e => e.stopPropagation()}><div className="absolute inset-0 bg-[#00A651]/5 rounded-full animate-pulse"></div><h2 className="text-4xl font-lux text-white mb-6 italic relative z-10">Decompress</h2><p className="text-gray-400 font-mono text-xs relative z-10 mb-8 max-w-xs mx-auto leading-relaxed">"Die schlechte Nachricht gehört der Firma.<br/>Die Übermittlung gehört mir."</p><MagneticButton onClick={() => setShowMindfulness(false)} variant="primary" className="px-8 py-3 rounded-full relative z-10">Resume Protocol</MagneticButton></div></div>}
-                    {showSecret && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-red-900/90 backdrop-blur-lg" onClick={() => setShowSecret(false)}><div className="bg-black border-2 border-red-600 p-8 max-w-lg text-center shadow-[0_0_50px_rgba(255,0,0,0.5)]"><Icon path={paths.lock} className="w-12 h-12 text-red-500 mx-auto mb-4" /><h2 className="text-2xl font-bold text-red-500 uppercase tracking-widest mb-4">Top Secret Clearance</h2><p className="text-gray-300 mb-6 font-mono text-sm">"Manners maketh man. ~Thats why I need training in Cybersecurity ... " - Galahad</p><button onClick={() => setShowSecret(false)} className="bg-red-600 text-black font-bold uppercase py-2 px-6 hover:bg-red-500">Close Dossier</button></div></div>}
                 </div>
             );
         };
