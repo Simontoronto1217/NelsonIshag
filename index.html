@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHRONEXT | Grand Complication v26</title>
+    <title>CHRONEXT | Caliber 27 Executive</title>
     
     <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -11,26 +11,25 @@
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Fonts: Inter + Playfair + JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <style>
         :root {
             /* Haute Horlogerie Palette */
             --cx-green: #00A651;
             --cx-gold: #C5A059;
-            --cx-gold-dim: #8a7020;
             --cx-dark: #050505;
-            --cx-glass: rgba(10, 10, 10, 0.94);
+            --cx-glass: rgba(20, 20, 20, 0.6);
+            --cx-glass-heavy: rgba(10, 10, 10, 0.95);
             --cx-rot: #8b0000;
             
-            /* Physics */
-            --ease-impact: cubic-bezier(0.36, 0.07, 0.19, 0.97);
-            --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+            /* Motion Physics */
+            --ease-snap: cubic-bezier(0.23, 1, 0.32, 1); /* Quick snap */
+            --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1); /* Smooth settle */
             
             --font-ui: 'Inter', sans-serif;
             --font-lux: 'Playfair Display', serif;
-            --font-engrave: 'Cinzel', serif;
             --font-mono: 'JetBrains Mono', monospace;
         }
 
@@ -39,135 +38,118 @@
             color: #e5e5e5;
             font-family: var(--font-ui);
             overflow-x: hidden;
-            /* Allow vertical scroll by default (Worker Mode Fix) */
-            overflow-y: auto; 
             margin: 0;
+            /* Subtle Guilloché / Carbon Pattern */
             background-image: 
-                radial-gradient(circle at 50% 0%, #111 0%, #030303 70%),
-                repeating-linear-gradient(45deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 1px, transparent 1px, transparent 10px);
-            min-height: 100vh;
+                linear-gradient(45deg, #080808 25%, transparent 25%, transparent 75%, #080808 75%, #080808),
+                linear-gradient(45deg, #080808 25%, transparent 25%, transparent 75%, #080808 75%, #080808);
+            background-size: 4px 4px;
+            background-position: 0 0, 2px 2px;
         }
 
-        /* --- BOARDROOM THEATER (SCROLLYTELLING) --- */
-        .boardroom-container {
-            position: fixed; inset: 0; z-index: 5000;
+        /* --- EXECUTIVE PRESENTATION MODE (THE CALIBER) --- */
+        .executive-stage {
+            position: fixed; inset: 0; z-index: 9000;
             background: #000;
-            overflow-y: auto; /* Independent scroll context */
-            overflow-x: hidden;
+            display: flex;
             opacity: 0; pointer-events: none;
             transition: opacity 1s var(--ease-luxury);
-            perspective: 1px; /* Parallax magic */
         }
-        .boardroom-container.active { opacity: 1; pointer-events: auto; }
+        .executive-stage.active { opacity: 1; pointer-events: auto; }
 
-        /* PHASE 1: THE STRATEGIC DIAL */
-        .strategic-dial-wrapper {
+        /* Left Panel: The Ledger (Static) */
+        .ledger-panel {
+            width: 35%; height: 100vh;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            background: radial-gradient(circle at top left, #1a1a1a, #000);
+            display: flex; flex-direction: column; justify-content: center; padding: 4rem;
+            position: relative; z-index: 10;
+        }
+        
+        /* Right Panel: The Carousel (Scrollable) */
+        .carousel-panel {
+            width: 65%; height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory; /* The Click Feel */
+            scrollbar-width: none; /* Hide scrollbar */
+            position: relative;
+        }
+        .carousel-panel::-webkit-scrollbar { display: none; }
+
+        /* The Case Card */
+        .executive-card-wrapper {
             height: 100vh; width: 100%;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            position: relative;
-            transform-style: preserve-3d;
-            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
-            z-index: 10;
-        }
-
-        .master-complication {
-            width: 400px; height: 400px; border-radius: 50%;
-            border: 1px solid rgba(197, 160, 89, 0.2);
-            position: relative;
             display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 120px rgba(0,0,0,0.9), inset 0 0 50px rgba(0,0,0,0.8);
-            animation: breathe-gold 6s infinite ease-in-out;
-        }
-        @keyframes breathe-gold { 0%, 100% { box-shadow: 0 0 50px rgba(197,160,89,0.1); } 50% { box-shadow: 0 0 100px rgba(197,160,89,0.2); } }
-
-        .liability-display { font-family: var(--font-mono); font-size: 3rem; color: var(--cx-gold); text-shadow: 0 0 30px rgba(197,160,89,0.4); letter-spacing: -0.05em; }
-        .liability-label { position: absolute; top: 100px; font-family: var(--font-mono); font-size: 0.7rem; color: #666; letter-spacing: 0.3em; text-transform: uppercase; }
-        
-        .orbit-stat { position: absolute; font-family: var(--font-mono); font-size: 0.7rem; color: #555; letter-spacing: 0.1em; }
-        .orbit-n { top: -40px; } .orbit-s { bottom: -40px; color: var(--cx-green); } .orbit-w { left: -80px; } .orbit-e { right: -80px; }
-
-        /* PHASE 2: THE NARRATIVE TUNNEL */
-        .narrative-section {
-            min-height: 100vh;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            position: relative;
-            padding: 10vh 5vw;
-        }
-        
-        /* Narrative Chapter Markers */
-        .chapter-marker {
-            font-family: var(--font-engrave);
-            font-size: 4rem; color: rgba(255,255,255,0.05);
-            position: absolute; left: 5vw; top: 10vh;
-            z-index: 0; pointer-events: none;
+            scroll-snap-align: start;
+            perspective: 1000px;
         }
 
-        .scrolly-card {
-            background: rgba(15, 15, 15, 0.8);
-            backdrop-filter: blur(30px);
-            border-top: 1px solid rgba(255,255,255,0.05);
-            padding: 3rem; width: 100%; max-width: 800px;
-            margin-bottom: 20vh;
-            border-radius: 2px;
-            position: relative;
-            transition: all 0.6s var(--ease-luxury);
-            opacity: 0.3; transform: scale(0.95); /* Idle state */
+        .executive-card {
+            width: 80%; max-width: 800px;
+            padding: 4rem;
+            border-left: 2px solid rgba(255,255,255,0.1);
+            background: linear-gradient(90deg, rgba(20,20,20,0.8), transparent);
+            opacity: 0.3; transform: scale(0.9) translateX(50px);
+            transition: all 0.8s var(--ease-luxury);
+        }
+
+        /* Active State logic handled via IntersectionObserver in JS for max performance, 
+           but we use CSS hover/focus-within as fallback or React state mapping */
+        .executive-card.in-view {
+            opacity: 1; transform: scale(1) translateX(0);
+            border-left-color: var(--cx-gold);
+            background: linear-gradient(90deg, rgba(30,30,30,0.9), transparent);
         }
         
-        /* Active state controlled by IntersectionObserver in JS would be ideal, 
-           but for zero-dep we use simple hover or sticky tricks. 
-           Here we assume user focus center screen. */
-        .scrolly-card:hover, .scrolly-card:focus-within {
-            opacity: 1; transform: scale(1);
-            background: rgba(20, 20, 20, 0.95);
-            border-color: rgba(197, 160, 89, 0.3);
-            box-shadow: 0 20px 80px rgba(0,0,0,0.8);
+        .executive-card.critical.in-view {
+            border-left-color: var(--cx-rot);
+            box-shadow: -20px 0 100px -20px rgba(139,0,0,0.2);
         }
 
-        /* CARD VARIANTS (The Vibe) */
-        .card-type-liquidity { border-left: 4px solid var(--cx-green); }
-        .card-type-liquidity .card-title { color: #fff; }
-        .card-type-liquidity .card-value { color: var(--cx-green); text-shadow: 0 0 20px rgba(0,166,81,0.3); }
+        /* Typography Executive */
+        .exec-meta { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.3em; color: #666; text-transform: uppercase; margin-bottom: 2rem; display: block; }
+        .exec-title { font-family: var(--font-lux); font-size: 3.5rem; line-height: 1.1; color: #fff; margin-bottom: 1rem; }
+        .exec-amount { font-family: var(--font-mono); font-size: 2rem; color: var(--cx-gold); display: block; margin-bottom: 3rem; }
+        .exec-context { font-family: var(--font-ui); font-size: 1.25rem; line-height: 1.6; color: #ccc; font-weight: 300; max-width: 600px; }
 
-        .card-type-risk { border-left: 4px solid var(--cx-rot); background: linear-gradient(90deg, rgba(50,0,0,0.1), transparent); }
-        .card-type-risk .card-title { color: #ffcccc; }
-        .card-type-risk .card-value { color: #ff3333; text-shadow: 0 0 20px rgba(255,50,50,0.4); animation: pulse-text 2s infinite; }
-
-        .card-type-toxic { border: 1px solid var(--cx-rot); border-left-width: 8px; filter: grayscale(0.2); }
-        .card-type-toxic .card-context { font-family: 'Courier New', monospace; color: var(--cx-rot); }
-
-        @keyframes pulse-text { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
-
-        .card-meta { font-family: var(--font-mono); color: #666; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1rem; display: block; }
-        .card-title { font-family: var(--font-lux); font-size: 2.5rem; line-height: 1.1; margin-bottom: 0.5rem; }
-        .card-value { font-family: var(--font-mono); font-size: 1.5rem; display: block; margin-bottom: 2rem; font-weight: bold; }
-        .card-context { font-family: var(--font-ui); font-size: 1.1rem; color: #aaa; font-weight: 300; line-height: 1.6; border-left: 1px solid #333; padding-left: 1.5rem; }
+        /* Ledger Stats */
+        .ledger-stat { margin-bottom: 4rem; }
+        .ledger-label { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.2em; color: #555; text-transform: uppercase; display: block; margin-bottom: 0.5rem; }
+        .ledger-value { font-family: var(--font-lux); font-size: 4rem; color: #fff; line-height: 1; }
+        .ledger-value.gold { color: var(--cx-gold); }
+        .ledger-value.red { color: var(--cx-rot); }
 
         /* --- OPERATIONAL HIDING --- */
-        .operational-layer { transition: opacity 0.8s var(--ease-luxury), filter 0.8s ease; }
+        .operational-layer { transition: opacity 0.5s ease, filter 0.5s ease; }
         .operational-layer.hidden-mode { opacity: 0; pointer-events: none; filter: blur(20px); height: 0; overflow: hidden; }
 
-        /* --- STANDARD UI & PHYSICS --- */
-        .kinetic-entry { animation: slam-in 0.6s var(--ease-luxury) forwards; will-change: transform, opacity; border-left: 2px solid var(--cx-gold); background: linear-gradient(90deg, rgba(197, 160, 89, 0.15) 0%, transparent 100%) !important; }
-        @keyframes slam-in { 0% { opacity: 0; transform: translateY(-40px); filter: blur(4px); } 100% { opacity: 1; transform: translateY(0); filter: blur(0); } }
+        /* --- IMPACT & CHAOS (Operational Only) --- */
+        .impact-crash { animation: crash-shake 0.4s var(--ease-impact) both; color: #ff3333 !important; text-shadow: 2px 2px 0px rgba(0,0,0,1); }
+        @keyframes crash-shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
         
-        .impact-crash { animation: crash-shake 0.5s var(--ease-impact) both; color: #ff3333 !important; text-shadow: 4px 4px 0px rgba(0,0,0,1); }
-        @keyframes crash-shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } }
+        .currency-particle { position: fixed; top: 70px; color: var(--cx-gold); font-family: var(--font-mono); font-weight: bold; pointer-events: none; z-index: 10000; animation: fall-spin 1.5s forwards; text-shadow: 0 0 5px rgba(197,160,89,0.5); opacity: 0; }
+        @keyframes fall-spin { 0% { transform: translateY(0) rotateY(0deg) scale(1); opacity: 1; } 100% { transform: translateY(500px) rotateY(720deg) scale(0.5); opacity: 0; } }
 
-        /* Utils */
-        .sapphire-panel { background: var(--cx-glass); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
-        .currency-particle { position: fixed; top: 70px; color: var(--cx-gold); font-family: var(--font-mono); pointer-events: none; z-index: 10000; animation: fall-spin 1.5s forwards; }
-        @keyframes fall-spin { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(600px) rotate(360deg); opacity: 0; } }
+        /* --- CHRONOS DIAL --- */
+        .chronos-overlay { position: fixed; inset: 0; z-index: 20000; background: rgba(5,5,5,0.98); backdrop-filter: blur(30px); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; animation: fadeIn 0.8s forwards; }
+        .complication-dial { width: 380px; height: 380px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); position: relative; background: radial-gradient(circle at center, #111 0%, #000 80%); box-shadow: 0 0 80px rgba(0,0,0,1); }
+        .hand-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        .luxury-hand { position: absolute; bottom: 50%; left: 50%; width: 14px; height: 155px; background: linear-gradient(90deg, #7a5e25 40%, var(--cx-gold) 50%, #fff 55%, var(--cx-gold) 60%); transform-origin: bottom center; z-index: 50; filter: drop-shadow(0 0 10px rgba(0,0,0,0.8)); }
+        .hand-knob { position: absolute; top: 25px; left: 50%; width: 100px; height: 100px; background: radial-gradient(circle, rgba(197,160,89,0.05), transparent); border-radius: 50%; transform: translateX(-50%); cursor: grab; pointer-events: auto; z-index: 100; border: 1px dashed rgba(197,160,89,0.2); transition: all 0.2s ease; }
+        .hand-knob:active { cursor: grabbing; scale: 0.95; }
+        .doctrine-text { font-family: var(--font-lux); color: #fff; font-size: 1.6rem; text-shadow: 0 0 30px rgba(197,160,89,0.4); font-style: italic; margin-top: 3rem; text-align: center; width: 80%; }
 
-        /* Chaos Overlay */
-        .engraving-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 100000; pointer-events: none; opacity: 0; transition: opacity 3s ease; background: rgba(0,0,0,0.9); }
-        .engraving-overlay.visible { opacity: 1; pointer-events: auto; }
-        .engraved-text { font-family: var(--font-engrave); font-size: 2rem; color: transparent; background: linear-gradient(135deg, #bf953f, #aa771c); -webkit-background-clip: text; text-align: center; max-width: 800px; line-height: 1.5; }
+        /* --- UI UTILS --- */
+        .sapphire-panel { background: var(--cx-glass); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 20px 50px -10px rgba(0,0,0,0.8); transition: all 0.3s ease; }
+        .sapphire-panel:hover { border-color: rgba(197, 160, 89, 0.3); }
+        .power-track { position: fixed; top: 0; left: 0; width: 100%; height: 2px; background: #111; z-index: 50; }
+        .power-fill { height: 100%; background: linear-gradient(90deg, var(--cx-green), var(--cx-gold)); box-shadow: 0 0 15px var(--cx-green); transition: width 1s ease; }
+        .toxic-asset { border-left: 3px solid var(--cx-rot) !important; background: linear-gradient(90deg, rgba(139,0,0,0.15), transparent) !important; }
+        .kinetic-entry { animation: slam-in 0.7s var(--ease-luxury) forwards; will-change: transform, opacity; border-left: 2px solid var(--cx-gold); background: linear-gradient(90deg, rgba(197,160,89,0.15) 0%, transparent 100%) !important; }
+        @keyframes slam-in { 0% { opacity: 0; transform: translateY(-50px); filter: blur(5px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        /* Chronos */
-        .chronos-overlay { position: fixed; inset: 0; z-index: 20000; background: rgba(5,5,5,0.98); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        
-        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #000; } ::-webkit-scrollbar-thumb { background: #333; border: 1px solid #000; } ::-webkit-scrollbar-thumb:hover { background: var(--cx-gold); }
+        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: #000; } ::-webkit-scrollbar-thumb { background: #333; border: 1px solid #000; } ::-webkit-scrollbar-thumb:hover { background: var(--cx-gold); }
     </style>
 </head>
 <body>
@@ -191,7 +173,6 @@
             upload: "M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"
         };
 
-        // --- COMPONENTS ---
         const MagneticButton = ({ children, onClick, className, variant = 'primary', title, component: Component = 'button', ...props }) => {
             const btnRef = React.useRef(null);
             const handleMouseMove = (e) => {
@@ -211,130 +192,115 @@
             return React.createElement(Component, { ref: btnRef, onClick, onMouseMove: handleMouseMove, onMouseLeave: handleMouseLeave, className: `${base} ${variants[variant]} ${className}`, title, ...props }, children);
         };
 
-        // --- CHRONOS DIAL ---
-        const DOCTRINE_QUOTES = [
-            "Präzision ist eine Haltung.", "Luxus duldet keine Kompromisse.", "Zeit ist der wahre Luxus.",
-            "Verspätung ist Vertragsbruch.", "Wir verkaufen keine Uhren, sondern Zeit.", "Exzellenz ist Detail."
-        ];
+        // --- HEAVY CHRONOS COMPLICATION ---
+        const DOCTRINE_QUOTES = ["Präzision ist eine Haltung.", "Luxus duldet keine Kompromisse.", "Zeit ist der wahre Luxus.", "Verspätung ist Vertragsbruch.", "Wir verkaufen Zeit.", "Exzellenz ist Detail."];
+        
         const ChronosComplication = ({ onComplete }) => {
             const [quote, setQuote] = React.useState(DOCTRINE_QUOTES[0]);
             const [rotation, setRotation] = React.useState(0);
-            const target = React.useRef(0); const current = React.useRef(0); const vel = React.useRef(0); const dragging = React.useRef(false); const lastAngle = React.useRef(0); const center = React.useRef(null);
-            
+            const targetRotation = React.useRef(0); const currentRotation = React.useRef(0); const velocity = React.useRef(0); const isDragging = React.useRef(false); const lastMouseAngle = React.useRef(0); const centerRef = React.useRef(null);
             React.useEffect(() => {
                 let frame;
                 const loop = () => {
-                    const diff = target.current - current.current;
-                    vel.current = (vel.current + diff * 0.05) * 0.85; // Heavy Physics
-                    current.current += vel.current;
-                    setRotation(current.current);
-                    setQuote(DOCTRINE_QUOTES[Math.floor(Math.abs(current.current)/36) % DOCTRINE_QUOTES.length]);
-                    if(Math.abs(current.current)>=360 && Math.abs(diff)<1 && !dragging.current) { onComplete(); return; }
+                    const diff = targetRotation.current - currentRotation.current;
+                    velocity.current = (velocity.current + diff * 0.05) * 0.85;
+                    currentRotation.current += velocity.current;
+                    setRotation(currentRotation.current);
+                    setQuote(DOCTRINE_QUOTES[Math.floor(Math.abs(currentRotation.current)/36)%DOCTRINE_QUOTES.length]);
+                    if(Math.abs(currentRotation.current)>=360 && Math.abs(diff)<1 && !isDragging.current) { onComplete(); return; }
                     frame = requestAnimationFrame(loop);
                 };
                 frame = requestAnimationFrame(loop); return () => cancelAnimationFrame(frame);
             }, [onComplete]);
-
-            const getAngle = (e) => { const rect=center.current.getBoundingClientRect(); return Math.atan2(e.clientY-(rect.top+rect.height/2), e.clientX-(rect.left+rect.width/2))*(180/Math.PI)+90; };
-            const handleDown = (e) => { e.stopPropagation(); dragging.current=true; lastAngle.current=getAngle(e); };
-            const handleMove = (e) => { if(!dragging.current)return; const a=getAngle(e); let d=a-lastAngle.current; if(d<-180)d+=360; if(d>180)d-=360; target.current+=d; lastAngle.current=a; };
-            const handleUp = () => { dragging.current=false; };
+            const getAngle = (e) => { if(!centerRef.current)return 0; const rect = centerRef.current.getBoundingClientRect(); return Math.atan2(e.clientY-(rect.top+rect.height/2), e.clientX-(rect.left+rect.width/2))*(180/Math.PI)+90; };
+            const handleDown = (e) => { e.stopPropagation(); e.preventDefault(); isDragging.current=true; lastMouseAngle.current=getAngle(e); };
+            const handleMove = (e) => { if(!isDragging.current)return; const a=getAngle(e); let d=a-lastMouseAngle.current; if(d<-180)d+=360; if(d>180)d-=360; targetRotation.current+=d; lastMouseAngle.current=a; };
+            const handleUp = () => { isDragging.current=false; };
             React.useEffect(()=>{ window.addEventListener('mousemove',handleMove); window.addEventListener('mouseup',handleUp); return()=>{window.removeEventListener('mousemove',handleMove); window.removeEventListener('mouseup',handleUp);};},[]);
 
             return (
                 <div className="chronos-overlay" onMouseDown={e=>e.stopPropagation()}>
-                    <div style={{width:300,height:300,borderRadius:'50%',border:'1px solid #333',position:'relative',background:'#000'}} ref={center} onMouseDown={handleDown}>
-                        <div style={{position:'absolute',top:0,left:0,width:'100%',height:'100%',transform:`rotate(${rotation}deg)`,pointerEvents:'none'}}>
-                            <div style={{position:'absolute',bottom:'50%',left:'50%',width:6,height:140,background:'#C5A059',transform:'translateX(-50%)'}}></div>
-                        </div>
+                    <h2 className="text-[#C5A059] font-lux text-2xl mb-12 tracking-[0.3em] uppercase opacity-80">Manual Synchronization</h2>
+                    <div className="complication-dial" ref={centerRef} onMouseDown={handleDown} style={{cursor: isDragging.current?'grabbing':'grab'}}>
+                        {Array.from({length:12}).map((_,i)=><div key={i} className={`marker ${i%3===0?'major':''}`} style={{transform:`rotate(${i*30}deg) translateY(10px)`}}/>)}
+                        <div className="hand-container" style={{transform:`rotate(${rotation}deg)`}}><div className="luxury-hand"/><div className="hand-knob"/></div>
                     </div>
-                    <p style={{color:'#C5A059',fontFamily:'serif',marginTop:20,fontSize:20}}>"{quote}"</p>
+                    <div className="doctrine-text">{quote}</div>
                 </div>
             );
         };
 
-        // --- NEW: THE BOARDROOM OBSERVATORY (SCROLLYTELLING) ---
-        const BoardroomObservatory = ({ cases }) => {
-            // Grouping Logic for Narrative
-            const groups = React.useMemo(() => {
-                const liquidity = cases.filter(c => parseFloat(c.amount) < 5000 && !c.priority.includes('Legal'));
-                const risk = cases.filter(c => ['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority));
-                const toxic = cases.filter(c => {
-                    if(!c.waitingSince) return false;
-                    return Math.ceil(Math.abs(new Date() - new Date(c.waitingSince)) / 86400000) > 90;
+        // --- EXECUTIVE PRESENTATION (CALIBER 27) ---
+        const ExecutivePresentation = ({ cases, onClose }) => {
+            const sortedCases = React.useMemo(() => {
+                return [...cases].sort((a,b) => {
+                    const score = p => p.includes('Legal') ? 10 : p.includes('Trustpilot') ? 5 : 1;
+                    return (score(b.priority) * parseFloat(b.amount || 0)) - (score(a.priority) * parseFloat(a.amount || 0));
                 });
-                return { liquidity, risk, toxic };
             }, [cases]);
 
             const totalLiability = cases.reduce((sum, c) => sum + (parseFloat(c.amount)||0), 0);
+            const highRiskCount = cases.filter(c => c.priority.includes('Legal') || c.priority.includes('Trustpilot')).length;
+
+            // Intersection Observer for highlighting visible cards
+            React.useEffect(() => {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('in-view');
+                        } else {
+                            entry.target.classList.remove('in-view');
+                        }
+                    });
+                }, { threshold: 0.6 });
+
+                document.querySelectorAll('.executive-card').forEach(el => observer.observe(el));
+                return () => observer.disconnect();
+            }, []);
 
             return (
-                <div className="boardroom-container active">
-                    
-                    {/* Phase 1: Master Chronometer (Overview) */}
-                    <div className="master-chronometer">
-                        <div className="oscillator-ring">
-                            <div className={`balance-wheel ${groups.risk.length > 0 ? 'critical' : ''}`}></div>
+                <div className="executive-stage active">
+                    {/* LEFT PANEL: THE LEDGER */}
+                    <div className="ledger-panel">
+                        <div className="mb-12">
+                            <h1 className="text-3xl text-white font-lux italic mb-2">Executive Report</h1>
+                            <p className="text-gray-500 font-mono text-xs tracking-widest uppercase">Caliber 27 • Synchronized</p>
                         </div>
-                        <div className="stat-satellite stat-top">GESAMTRISIKO</div>
-                        <div className="stat-satellite stat-bottom">{new Intl.NumberFormat('de-DE', {style:'currency',currency:'EUR'}).format(totalLiability)}</div>
-                        <div className="stat-satellite stat-left">{cases.length} FÄLLE</div>
-                        <h1 className="text-4xl text-white font-lux italic mt-16 text-center">Strategische Synchronisation</h1>
-                        <p className="text-gray-600 font-mono text-xs mt-4 tracking-widest animate-pulse">SCROLL TO ANALYZE</p>
+                        
+                        <div className="ledger-stat">
+                            <span className="ledger-label">Total Liability</span>
+                            <span className="ledger-value gold">{new Intl.NumberFormat('de-DE', {style:'currency',currency:'EUR', maximumFractionDigits: 0}).format(totalLiability)}</span>
+                        </div>
+
+                        <div className="ledger-stat">
+                            <span className="ledger-label">Risk Exposure</span>
+                            <span className={`ledger-value ${highRiskCount > 0 ? 'red' : ''}`}>{highRiskCount} <span className="text-2xl text-gray-600">High Prio</span></span>
+                        </div>
+
+                        <div className="mt-auto">
+                             <p className="text-gray-600 font-mono text-[10px] tracking-widest cursor-pointer hover:text-white transition-colors" onClick={onClose}>
+                                TERMINATE PROTOCOL
+                            </p>
+                        </div>
                     </div>
 
-                    {/* Phase 2: The Narrative Tunnel */}
-                    <div className="narrative-section">
-                        
-                        {/* Section: Liquidity (Quick Wins) */}
-                        {groups.liquidity.length > 0 && (
-                            <div className="mb-40 w-full flex flex-col items-center">
-                                <div className="chapter-marker">I.</div>
-                                <h2 className="text-[#00A651] font-mono tracking-widest mb-10 border-b border-[#00A651] pb-2">LIQUIDITY RECOVERY (QUICK WINS)</h2>
-                                {groups.liquidity.map(c => (
-                                    <div key={c.id} className="scrolly-card card-type-liquidity">
-                                        <span className="card-meta">{c.caseNumber} • {c.type}</span>
-                                        <h3 className="card-title">{c.name}</h3>
-                                        <span className="card-value">{new Intl.NumberFormat('de-DE', {style:'currency',currency:'EUR'}).format(c.amount)}</span>
-                                        <p className="card-context">"{c.context}"</p>
+                    {/* RIGHT PANEL: THE CAROUSEL */}
+                    <div className="carousel-panel">
+                        {sortedCases.map((c, i) => {
+                            const isCritical = c.priority.includes('Legal') || c.priority.includes('Trustpilot');
+                            return (
+                                <div key={c.id} className="executive-card-wrapper">
+                                    <div className={`executive-card ${isCritical ? 'critical' : ''}`}>
+                                        <span className={`exec-meta ${isCritical ? 'text-red-500' : ''}`}>{i+1} • {c.caseNumber} • {c.priority}</span>
+                                        <h2 className="exec-title">{c.name}</h2>
+                                        <span className="exec-amount">{new Intl.NumberFormat('de-DE', {style:'currency',currency:'EUR'}).format(c.amount)}</span>
+                                        <p className="exec-context">"{c.context}"</p>
                                     </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Section: Reputation (Brand Risk) */}
-                        {groups.risk.length > 0 && (
-                            <div className="mb-40 w-full flex flex-col items-center">
-                                <div className="chapter-marker">II.</div>
-                                <h2 className="text-[#ff3333] font-mono tracking-widest mb-10 border-b border-[#ff3333] pb-2">BRAND EROSION (CRITICAL)</h2>
-                                {groups.risk.map(c => (
-                                    <div key={c.id} className="scrolly-card card-type-risk">
-                                        <span className="card-meta text-red-500">{c.priority}</span>
-                                        <h3 className="card-title">{c.name}</h3>
-                                        <span className="card-value">{new Intl.NumberFormat('de-DE', {style:'currency',currency:'EUR'}).format(c.amount)}</span>
-                                        <p className="card-context">"{c.context}"</p>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Section: Protocol Zero (Toxic) */}
-                        {groups.toxic.length > 0 && (
-                            <div className="mb-40 w-full flex flex-col items-center">
-                                <div className="chapter-marker">III.</div>
-                                <h2 className="text-[#8b0000] font-mono tracking-widest mb-10 border-b border-[#8b0000] pb-2">PROTOCOL ZERO (STAGNATION)</h2>
-                                {groups.toxic.map(c => (
-                                    <div key={c.id} className="scrolly-card card-type-toxic">
-                                        <span className="card-meta text-[#8b0000]">OVERDUE > 90 DAYS</span>
-                                        <h3 className="card-title text-gray-500">{c.name}</h3>
-                                        <span className="card-value text-gray-500">{new Intl.NumberFormat('de-DE', {style:'currency',currency:'EUR'}).format(c.amount)}</span>
-                                        <p className="card-context">"{c.context}"</p>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {cases.length === 0 && <div className="text-gray-600 font-mono mt-20">SYSTEM CLEAN // NO ACTIVE ANOMALIES</div>}
+                                </div>
+                            );
+                        })}
+                        {sortedCases.length === 0 && <div className="h-screen flex items-center justify-center text-gray-600 font-mono tracking-widest">SYSTEM IDLE</div>}
+                        <div style={{height:'50vh'}}></div>
                     </div>
                 </div>
             );
@@ -344,9 +310,8 @@
         const EscalationCockpit = () => {
             const [cases, setCases] = React.useState(() => {
                 try { 
+                    const v27 = localStorage.getItem('cx_data_v27'); if (v27) return JSON.parse(v27).map(c=>({...c, isNew:false}));
                     const v25 = localStorage.getItem('cx_data_v25'); if (v25) return JSON.parse(v25).map(c=>({...c, isNew:false}));
-                    const v24 = localStorage.getItem('cx_data_v24'); if (v24) return JSON.parse(v24).map(c=>({...c, isNew:false}));
-                    const v21 = localStorage.getItem('cx_data_v21'); if (v21) return JSON.parse(v21).map(c=>({...c, isNew:false}));
                     return [];
                 } catch { return []; }
             });
@@ -354,16 +319,14 @@
             const [formData, setFormData] = React.useState({ name: '', caseNumber: '', amount: '', type: 'Refund (Cancellation)', priority: 'Normal', waitingSince: '', context: '', edd: '' });
             const [editingId, setEditingId] = React.useState(null); const [editFormData, setEditFormData] = React.useState(null);
             
-            // STATES
+            // States
             const [showChronos, setShowChronos] = React.useState(false);
-            const [warpEffect, setWarpEffect] = React.useState(false);
-            const [boardroomMode, setBoardroomMode] = React.useState(false);
+            const [execMode, setExecMode] = React.useState(false); // New Presentation Mode
             const [konamiIntro, setKonamiIntro] = React.useState(false);
             const [impactActive, setImpactActive] = React.useState(false);
             const [showMindfulness, setShowMindfulness] = React.useState(false);
             const [secretCount, setSecretCount] = React.useState(0);
-            const [showChaos, setShowChaos] = React.useState(false);
-            const [showSecret, setShowSecret] = React.useState(false);
+            const [showChaos, setShowChaos] = React.useState(false); // Gravity Egg
             const [activePhoneId, setActivePhoneId] = React.useState(null);
             const [autoSaveTrigger, setAutoSaveTrigger] = React.useState(false);
             const [impactKey, setImpactKey] = React.useState(0); 
@@ -371,28 +334,26 @@
             const fileInputRef = React.useRef(null);
 
             React.useEffect(() => {
-                const clean = cases.map(({isNew,...r})=>r);
-                localStorage.setItem('cx_data_v25', JSON.stringify(clean));
-                setAutoSaveTrigger(true); setTimeout(()=>setAutoSaveTrigger(false), 2000);
+                localStorage.setItem('cx_data_v27', JSON.stringify(cases.map(({isNew,...r})=>r)));
+                setAutoSaveTrigger(true); setTimeout(() => setAutoSaveTrigger(false), 2000);
             }, [cases]);
 
-            // KONAMI TRIGGER
             React.useEffect(() => {
                 const k = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a']; let i = 0;
                 const h = (e) => { if(e.key===k[i]){ i++; if(i===k.length){ 
-                    if(boardroomMode) setBoardroomMode(false); 
-                    else { setKonamiIntro(true); setTimeout(() => {setKonamiIntro(false); setBoardroomMode(true);}, 3000); } 
+                    if(execMode) setExecMode(false); 
+                    else { setKonamiIntro(true); setTimeout(() => {setKonamiIntro(false); setExecMode(true);}, 3000); } 
                     i=0; 
                 } } else i=0; };
                 window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
-            }, [boardroomMode]);
+            }, [execMode]);
 
-            // CHAOS ENGINE (Gravity)
+            // Chaos Engine (Gravity)
             React.useEffect(() => {
-                if (!showChaos || boardroomMode) return; 
-                const engine = { elements: [], running: true, init: () => { const targets = document.querySelectorAll('.sapphire-panel, header, .power-track'); targets.forEach(el => { const rect = el.getBoundingClientRect(); const obj = { el, x: rect.left, y: rect.top, vx: (Math.random()-0.5)*2, vy: 0, rotation: 0, vr: (Math.random()-0.5)*5, mass: 1+Math.random(), width: rect.width, height: rect.height, settled: false }; el.style.position = 'fixed'; el.style.left = '0'; el.style.top = '0'; el.style.width = obj.width+'px'; el.style.height = obj.height+'px'; el.style.transform = `translate(${obj.x}px, ${obj.y}px)`; el.style.zIndex = '9999'; el.style.transition = 'none'; engine.elements.push(obj); }); }, update: () => { if (!engine.running) return; const gravity = 0.5; const floor = window.innerHeight; const bounce = -0.4; let allSettled = true; engine.elements.forEach(obj => { if (obj.settled) return; obj.vy += gravity * obj.mass; obj.x += obj.vx; obj.y += obj.vy; obj.rotation += obj.vr; if (obj.y + obj.height > floor) { obj.y = floor - obj.height; obj.vy *= bounce; obj.vx *= 0.8; if (Math.abs(obj.vy) < 1) { obj.settled = true; obj.el.classList.add('luminescence'); } } else { allSettled = false; } obj.el.style.transform = `translate(${obj.x}px, ${obj.y}px) rotate(${obj.rotation}deg)`; }); if (!allSettled) requestAnimationFrame(engine.update); else setTimeout(() => document.getElementById('chaos-text')?.classList.add('visible'), 500); } };
+                if (!showChaos || execMode) return;
+                const engine = { elements: [], running: true, init: () => { const targets = document.querySelectorAll('.sapphire-panel, header, .power-track'); targets.forEach(el => { const rect = el.getBoundingClientRect(); const obj = { el, x: rect.left, y: rect.top, vx: (Math.random()-0.5)*2, vy: 0, rotation: 0, vr: (Math.random()-0.5)*5, mass: 1+Math.random(), width: rect.width, height: rect.height, settled: false }; el.style.position = 'fixed'; el.style.left = '0'; el.style.top = '0'; el.style.width = obj.width+'px'; el.style.height = obj.height+'px'; el.style.transform = `translate(${obj.x}px, ${obj.y}px)`; el.style.zIndex = '9999'; el.style.transition = 'none'; engine.elements.push(obj); }); }, update: () => { if (!engine.running) return; const gravity = 0.5; const floor = window.innerHeight; const bounce = -0.4; let allSettled = true; engine.elements.forEach(obj => { if (obj.settled) return; obj.vy += gravity * obj.mass; obj.x += obj.vx; obj.y += obj.vy; obj.rotation += obj.vr; if (obj.y + obj.height > floor) { obj.y = floor - obj.height; obj.vy *= bounce; obj.vx *= 0.8; if (Math.abs(obj.vy) < 1) { obj.settled = true; obj.el.classList.add('luminescence'); } } else { allSettled = false; } obj.el.style.transform = `translate(${obj.x}px, ${obj.y}px) rotate(${obj.rotation}deg)`; }); if (!allSettled) requestAnimationFrame(engine.update); } };
                 engine.init(); engine.update(); return () => { engine.running = false; };
-            }, [showChaos, boardroomMode]);
+            }, [showChaos, execMode]);
 
             const { liability, power } = React.useMemo(() => {
                 let l=0, r=0; cases.forEach(c => { l += parseFloat(c.amount||0); if(['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority)) r++; });
@@ -404,19 +365,16 @@
                 const amt = formData.amount.replace(',','.').replace(/[^0-9.]/g,'');
                 let ref = formData.caseNumber;
                 if(!ref) ref = (Math.random()>0.5?'SR-':'X-') + Math.floor(10000+Math.random()*90000); else if(!ref.includes('-') && !ref.startsWith('CX')) ref = (Math.random()>0.5?'SR-':'X-') + ref;
-
                 if(formData.type === 'Delivery Issue' && formData.waitingSince) { if(Math.ceil(Math.abs(new Date()-new Date(formData.waitingSince))/86400000) > 60) setShowChronos(true); }
                 if(['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(formData.priority)) { setImpactKey(Date.now()); setImpactActive(true); setParticles(Array.from({length: 25})); setTimeout(() => { setParticles([]); setImpactActive(false); }, 2000); }
-
                 const newCase = { ...formData, caseNumber: ref, amount: amt, id: Date.now().toString(), dateAdded: new Date().toISOString(), calls: 0, isNew: true };
                 setTimeout(() => setCases(prev => prev.map(c => c.id === newCase.id ? {...c, isNew: false} : c)), 2000);
                 setCases(prev => [newCase, ...prev]);
-
                 if((cases.length+1)%5===0) setShowMindfulness(true);
                 setFormData({ name: '', caseNumber: '', amount: '', type: 'Refund (Cancellation)', priority: 'Normal', waitingSince: '', context: '', edd: '' });
             };
 
-            const onChronosDone = () => { setShowChronos(false); setWarpEffect(true); setTimeout(() => setWarpEffect(false), 1200); };
+            const onChronosDone = () => { setShowChronos(false); alert("SYNCHRONISIERUNG ABGESCHLOSSEN."); };
             const formatEUR = (v) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(v);
             const startEdit = (c) => { setEditingId(c.id); setEditFormData({...c}); };
             const saveEdit = () => { const a = String(editFormData.amount).replace(',','.').replace(/[^0-9.]/g,''); setCases(cases.map(c => c.id===editingId ? {...editFormData, amount: a} : c)); setEditingId(null); };
@@ -428,19 +386,20 @@
             const sorted = [...cases].sort((a,b) => { const s = p => p.includes('Legal')?2:p.includes('Trustpilot')?1:0; return s(b.priority)-s(a.priority) || parseFloat(b.amount)-parseFloat(a.amount); });
 
             return (
-                <div className={`min-h-screen pb-20 relative ${warpEffect ? 'warp-effect' : ''}`}>
-                    {boardroomMode && <BoardroomObservatory cases={cases} />}
+                <div className={`min-h-screen relative ${particles.length > 0 ? 'viewport-trauma' : ''}`}>
+                    
+                    {/* EXECUTIVE PRESENTATION LAYER */}
+                    {execMode && <ExecutivePresentation cases={cases} onClose={() => setExecMode(false)} />}
 
-                    {/* OPERATIONAL UI WRAPPER */}
-                    <div className={`operational-layer ${boardroomMode ? 'hidden-mode' : ''}`}>
+                    {/* KONAMI INTRO */}
+                    {konamiIntro && <div className="fixed inset-0 z-[10000] bg-black flex flex-col items-center justify-center"><h1 className="text-4xl md:text-6xl text-[#C5A059] font-lux italic text-center px-4 animate-[fadeIn_2s_ease-out]">"True luxury is the mastery of time."</h1></div>}
+                    
+                    {/* OPERATIONAL LAYER */}
+                    <div className={`operational-layer ${execMode ? 'hidden-mode' : ''}`}>
                         {showChronos && <ChronosComplication onComplete={onChronosDone} />}
-                        {konamiIntro && <div className="fixed inset-0 z-[10000] bg-black flex flex-col items-center justify-center"><h1 className="text-4xl md:text-6xl text-[#C5A059] font-lux italic text-center px-4 animate-[fadeIn_2s_ease-out]">"True luxury is the mastery of time."</h1></div>}
-                        
                         {particles.length > 0 && particles.map((_,i) => <div key={i} className="currency-particle" style={{left:`${15+Math.random()*30}%`, animation: `hemorrhage ${1+Math.random()}s forwards`}}>{Math.random()>0.5?'€':'⚠️'}</div>)}
                         
-                        <div id="chaos-text" className="engraving-overlay"><p className="engraved-text">"That's why I need training in Cybersecurity cause I don't believe anything is safe, it's just a matter of time and who is trying to crack the system. Therefore, that's my best take on Cybersecurity."</p></div>
-
-                        <div className="power-track operational-tool"><div className="power-fill" style={{width: `${power}%`}}></div></div>
+                        <div className="power-track"><div className="power-fill" style={{width: `${power}%`}}></div></div>
 
                         <header className="sticky top-0 z-50 sapphire-panel mb-10 border-b border-gray-800 transition-all duration-700">
                             <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
@@ -449,23 +408,23 @@
                                     <div>
                                         <h1 className="text-xl text-white font-lux tracking-wider cursor-pointer flex items-baseline">
                                             <a href="https://www.chronext.de" target="_blank" className="hover:text-[#C5A059] transition-colors">CHRONEXT</a>
-                                            <span className="text-[10px] font-sans text-gray-500 tracking-[0.2em] ml-3 hover:text-white operational-tool" onClick={(e) => { e.preventDefault(); setSecretCount(p=>p+1); if(secretCount+1===5) setShowChaos(true); }}>CONFIDENTIAL</span>
+                                            <span className="text-[10px] font-sans text-gray-500 tracking-[0.2em] ml-3 hover:text-white" onClick={(e) => { e.preventDefault(); setSecretCount(p=>p+1); if(secretCount+1===5) setShowChaos(true); }}>CONFIDENTIAL</span>
                                         </h1>
                                         <div className="flex items-center gap-4 mt-1">
-                                            <p className="text-[9px] font-mono text-[#00A651] uppercase flex items-center gap-2 operational-tool">
-                                                {autoSaveTrigger ? <Icon path={paths.sync} className="w-3 h-3 animate-spin" /> : <Icon path={paths.save} className="w-3 h-3" />} {autoSaveTrigger ? 'AUTO-SYNCING...' : 'LOCAL PERSISTENCE: V26'}
+                                            <p className="text-[9px] font-mono text-[#00A651] uppercase flex items-center gap-2">
+                                                {autoSaveTrigger ? <Icon path={paths.sync} className="w-3 h-3 animate-spin" /> : <Icon path={paths.save} className="w-3 h-3" />} {autoSaveTrigger ? 'AUTO-SYNCING...' : 'LOCAL PERSISTENCE: V27'}
                                             </p>
                                             <span className={`text-[9px] font-mono transition-colors duration-200 ${particles.length > 0 ? 'text-red-600 font-bold scale-110' : 'text-[#C5A059]'}`}>| LIABILITY: {formatEUR(liability)}</span>
                                         </div>
                                     </div>
                                 </div>
-                                <div className="hidden md:flex items-center gap-4 operational-tool"><span className="text-[10px] font-mono text-[#00A651] border border-[#00A651]/30 px-3 py-1 rounded-sm animate-pulse">OSCILLATOR STABLE</span></div>
+                                <div className="hidden md:flex items-center gap-4"><span className="text-[10px] font-mono text-[#00A651] border border-[#00A651]/30 px-3 py-1 rounded-sm animate-pulse">OSCILLATOR STABLE</span></div>
                             </div>
                         </header>
 
                         <main className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-10 relative z-10 main-grid">
                             <div className="lg:col-span-2 space-y-10">
-                                <section className="sapphire-panel p-8 relative group operational-tool">
+                                <section className="sapphire-panel p-8 relative group">
                                     <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none transition-opacity group-hover:opacity-10"><Icon path={paths.watch} className="w-48 h-48 text-white" /></div>
                                     <div className="flex items-center gap-3 mb-8 border-b border-gray-800 pb-4"><span className="w-0.5 h-4 bg-[#C5A059]"></span><h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#C5A059]">New Complication</h2></div>
                                     <div className="grid grid-cols-1 md:grid-cols-4 gap-6 relative z-10">
@@ -533,9 +492,9 @@
 
                         {/* EDIT MODAL */}
                         {editingId && editFormData && <div className="fixed inset-0 z-[10000] bg-black/95 flex items-center justify-center backdrop-blur-md"><div className="sapphire-panel p-8 w-full max-w-2xl border border-[#C5A059]/50 relative" onClick={e => e.stopPropagation()}><h2 className="text-xl font-lux text-white mb-6 tracking-wide flex items-center gap-3"><span className="text-[#C5A059]">///</span> CASE FILE UPDATE</h2><div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8"><div className="space-y-1"><label className="text-[9px] uppercase text-gray-500">Kunde</label><input className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white" value={editFormData.name} onChange={e => setEditFormData({...editFormData, name: e.target.value})} /></div><div className="space-y-1"><label className="text-[9px] uppercase text-gray-500">Betrag</label><input className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white font-mono" value={editFormData.amount} onChange={e => setEditFormData({...editFormData, amount: e.target.value})} /></div><div className="space-y-1"><label className="text-[9px] uppercase text-gray-500">Status</label><select className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white" value={editFormData.priority} onChange={e => setEditFormData({...editFormData, priority: e.target.value})}><option>Normal</option><option>Agitated</option><option>Trustpilot Risk</option><option>Legal Threat</option><option>Legal Action Initiated</option></select></div><div className="space-y-1"><label className="text-[9px] uppercase text-gray-500">Seit</label><input type="date" className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white font-mono" value={editFormData.waitingSince} onChange={e => setEditFormData({...editFormData, waitingSince: e.target.value})} /></div><div className="col-span-2 space-y-1"><label className="text-[9px] uppercase text-gray-500">Kontext Update</label><input className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white font-lux italic" value={editFormData.context} onChange={e => setEditFormData({...editFormData, context: e.target.value})} /></div></div><div className="flex justify-end gap-4"><MagneticButton variant="secondary" onClick={() => setEditingId(null)} className="px-6 py-2">CANCEL</MagneticButton><MagneticButton variant="gold" onClick={saveEdit} className="px-6 py-2">CONFIRM UPDATE</MagneticButton></div></div></div>}
-                        {showMindfulness && <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center backdrop-blur-xl animate-[fadeIn_0.5s_ease-out]" onClick={() => setShowMindfulness(false)}><div className="text-center p-10 border border-[#00A651]/20 rounded-full w-[500px] h-[500px] flex flex-col items-center justify-center relative overflow-hidden" onClick={e => e.stopPropagation()}><div className="absolute inset-0 bg-[#00A651]/5 rounded-full animate-pulse"></div><h2 className="text-4xl font-lux text-white mb-6 italic relative z-10">Decompress</h2><p className="text-gray-400 font-mono text-xs relative z-10 mb-8 max-w-xs mx-auto leading-relaxed">"Die schlechte Nachricht gehört der Firma.<br/>Die Übermittlung gehört mir."</p><MagneticButton onClick={() => setShowMindfulness(false)} variant="primary" className="px-8 py-3 rounded-full relative z-10">Resume Protocol</MagneticButton></div></div>}
-                        {showSecret && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-red-900/90 backdrop-blur-lg" onClick={() => setShowSecret(false)}><div className="bg-black border-2 border-red-600 p-8 max-w-lg text-center shadow-[0_0_50px_rgba(255,0,0,0.5)]"><Icon path={paths.lock} className="w-12 h-12 text-red-500 mx-auto mb-4" /><h2 className="text-2xl font-bold text-red-500 uppercase tracking-widest mb-4">Top Secret Clearance</h2><p className="text-gray-300 mb-6 font-mono text-sm">"Manners maketh man." - Galahad</p><button onClick={() => setShowSecret(false)} className="bg-red-600 text-black font-bold uppercase py-2 px-6 hover:bg-red-500">Close Dossier</button></div></div>}
                     </div>
+
+                    {showMindfulness && <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center backdrop-blur-xl animate-[fadeIn_0.5s_ease-out]" onClick={() => setShowMindfulness(false)}><div className="text-center p-10 border border-[#00A651]/20 rounded-full w-[500px] h-[500px] flex flex-col items-center justify-center relative overflow-hidden" onClick={e => e.stopPropagation()}><div className="absolute inset-0 bg-[#00A651]/5 rounded-full animate-pulse"></div><h2 className="text-4xl font-lux text-white mb-6 italic relative z-10">Decompress</h2><p className="text-gray-400 font-mono text-xs relative z-10 mb-8 max-w-xs mx-auto leading-relaxed">"Die schlechte Nachricht gehört der Firma.<br/>Die Übermittlung gehört mir."</p><MagneticButton onClick={() => setShowMindfulness(false)} variant="primary" className="px-8 py-3 rounded-full relative z-10">Resume Protocol</MagneticButton></div></div>}
                 </div>
             );
         };
