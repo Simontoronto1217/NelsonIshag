@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHRONEXT | Escalation Cockpit v33</title>
+    <title>CHRONEXT | Escalation Cockpit v34</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
@@ -149,9 +149,16 @@
             return <button ref={btnRef} onClick={onClick} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} className={`${base} ${variants[variant]} ${className}`} {...props}>{children}</button>;
         };
 
-        const DIALS = ['https://cdn.abacus.ai/images/c3268a43-084f-43f6-820b-b5c6242f03e8.png','https://cdn.abacus.ai/images/6e26a44f-eeea-4d1d-9fe6-1749dfb28fa1.png','https://cdn.abacus.ai/images/e2c4423d-225f-44cd-b389-d258d9aa227b.png','https://cdn.abacus.ai/images/f83fa8d9-084e-4b44-97a0-63dfc6653bb4.png'];
+        // IMGUR IMAGES INTEGRATED
+        const DIALS = [
+            'https://i.imgur.com/HgqXEpk.jpg',  // Daytona Green
+            'https://i.imgur.com/tQIl5G9.jpg',  // Daytona Ice
+            'https://i.imgur.com/yrXRkTl.jpg',  // Malachit
+            'https://i.imgur.com/Mf2EQDV.jpg'   // Land-Dweller
+        ];
         const QUOTES = ["Präzision ist eine Haltung.", "Luxus duldet keine Kompromisse.", "Zeit ist der wahre Luxus.", "Verspätung ist Vertragsbruch.", "Wir verkaufen Zeit.", "Exzellenz ist Detail."];
-        const OSC_IMG = 'https://cdn.abacus.ai/images/fba3134d-94c2-475e-94d2-1bcdb764238a.png';
+        const OSC_IMG = 'https://i.imgur.com/1CnUQSE.jpg';  // H. Moser Skeleton
+        const BREGUET_IMG = 'https://i.imgur.com/pA9jHgs.jpeg';  // Breguet Calibre (alternative)
 
         const ChronosComplication = ({ onComplete }) => {
             const [rotation, setRotation] = React.useState(0);
@@ -182,7 +189,7 @@
         };
 
         const EscalationCockpit = () => {
-            const [cases, setCases] = React.useState(() => { try { const d = localStorage.getItem('cx_data_v33'); if (d) return JSON.parse(d).map(c => ({...c, isNew: false})); const d2 = localStorage.getItem('cx_data_v27'); if (d2) return JSON.parse(d2).map(c => ({...c, isNew: false})); return []; } catch { return []; } });
+            const [cases, setCases] = React.useState(() => { try { const d = localStorage.getItem('cx_data_v34'); if (d) return JSON.parse(d).map(c => ({...c, isNew: false})); const d2 = localStorage.getItem('cx_data_v33'); if (d2) return JSON.parse(d2).map(c => ({...c, isNew: false})); const d3 = localStorage.getItem('cx_data_v27'); if (d3) return JSON.parse(d3).map(c => ({...c, isNew: false})); return []; } catch { return []; } });
             const [formData, setFormData] = React.useState({ name: '', caseNumber: '', amount: '', type: 'Refund (Cancellation)', priority: 'Uneasy', waitingSince: '', context: '', edd: '' });
             const [editingId, setEditingId] = React.useState(null);
             const [editFormData, setEditFormData] = React.useState(null);
@@ -199,7 +206,7 @@
             const [particles, setParticles] = React.useState([]);
             const fileInputRef = React.useRef(null);
 
-            React.useEffect(() => { const clean = cases.map(({isNew, ...r}) => r); localStorage.setItem('cx_data_v33', JSON.stringify(clean)); setAutoSaveTrigger(true); setTimeout(() => setAutoSaveTrigger(false), 2000); }, [cases]);
+            React.useEffect(() => { const clean = cases.map(({isNew, ...r}) => r); localStorage.setItem('cx_data_v34', JSON.stringify(clean)); setAutoSaveTrigger(true); setTimeout(() => setAutoSaveTrigger(false), 2000); }, [cases]);
             React.useEffect(() => { const k = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a']; let i = 0; const h = (e) => { if (e.key === k[i]) { i++; if (i === k.length) { if (execMode) setExecMode(false); else { setKonamiIntro(true); setTimeout(() => { setKonamiIntro(false); setExecMode(true); }, 3000); } i = 0; } } else i = 0; }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, [execMode]);
             React.useEffect(() => { if (!showChaos || execMode) return; const engine = { elements: [], running: true, init: () => { document.querySelectorAll('.sapphire-panel, header, .power-track').forEach(el => { const rect = el.getBoundingClientRect(); const obj = { el, x: rect.left, y: rect.top, vx: (Math.random()-0.5)*2, vy: 0, rotation: 0, vr: (Math.random()-0.5)*5, mass: 1+Math.random(), width: rect.width, height: rect.height, settled: false }; el.style.position = 'fixed'; el.style.left = '0'; el.style.top = '0'; el.style.width = obj.width+'px'; el.style.height = obj.height+'px'; el.style.transform = `translate(${obj.x}px, ${obj.y}px)`; el.style.zIndex = '9999'; el.style.transition = 'none'; engine.elements.push(obj); }); }, update: () => { if (!engine.running) return; let allSettled = true; engine.elements.forEach(obj => { if (obj.settled) return; obj.vy += 0.5 * obj.mass; obj.x += obj.vx; obj.y += obj.vy; obj.rotation += obj.vr; if (obj.y + obj.height > window.innerHeight) { obj.y = window.innerHeight - obj.height; obj.vy *= -0.4; obj.vx *= 0.8; if (Math.abs(obj.vy) < 1) obj.settled = true; } else allSettled = false; obj.el.style.transform = `translate(${obj.x}px, ${obj.y}px) rotate(${obj.rotation}deg)`; }); if (!allSettled) requestAnimationFrame(engine.update); else setTimeout(() => document.getElementById('chaos-text')?.classList.add('visible'), 500); } }; engine.init(); engine.update(); return () => { engine.running = false; }; }, [showChaos, execMode]);
 
