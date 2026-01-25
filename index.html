@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHRONEXT | Escalation Cockpit v28 • Executive Ledger</title>
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500;700&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --cx-green: #00A651;
+            --cx-gold: #C5A059;
+            --cx-dark: #050505;
+            --cx-glass: rgba(12, 12, 12, 0.85);
+            --cx-glass-solid: rgba(8, 8, 8, 0.98);
+            --cx-rot: #8b0000;
+            --cx-rubin: #e0115f;
+            --cx-amber: #ff9500;
+
+            --ease-luxury: cubic-bezier(0.19, 1, 0.22, 1);
+            --ease-impact: cubic-bezier(0.36, 0.07, 0.19, 0.97);
+            --ease-mechanical: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+
+            --font-ui: 'Inter', sans-serif;
+            --font-lux: 'Playfair Display', serif;
+            --font-engrave: 'Cinzel', serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            background-color: var(--cx-dark);
+            color: #e5e5e5;
+            font-family: var(--font-ui);
+            overflow-x: hidden;
+            overflow-y: auto;
+            margin: 0;
+            background-image:
+                radial-gradient(circle at 50% 0%, #151515 0%, #030303 80%),
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 6px);
+        }
+
+        /* ============================================
+           EXECUTIVE PROTOCOL V28: CHRONOMETER LEDGER
+           ============================================ */
+
+        .executive-overlay-v28 {
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+            background: #000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s var(--ease-luxury);
+        }
+        .executive-overlay-v28.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Sticky Timeline Header */
+        .exec-timeline-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: 80px;
+            background: linear-gradient(180deg, rgba(5,5,5,0.98) 0%, rgba(5,5,5,0.85) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(197,160,89,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 3rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .timeline-title {
+            font-family: var(--font-engrave);
+            font-size: 1.2rem;
+            color: var(--cx-gold);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+        }
+
+        .timeline-context {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: #666;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: all 0.4s var(--ease-luxury);
+        }
+
+        .timeline-context.active {
+            color: var(--cx-rubin);
+            text-shadow: 0 0 10px rgba(224,17,95,0.3);
+        }
+
+        /* Main Stage */
+        .exec-stage-v28 {
+            width: 100%;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            perspective: 2000px;
+        }
+
+        /* Parallax Layers */
+        .parallax-layer {
+            position: relative;
+            will-change: transform;
+        }
+
+        .parallax-layer.critical { z-index: 30; }
+        .parallax-layer.high { z-index: 20; }
+        .parallax-layer.standard { z-index: 10; }
+
+        /* Balance Overview */
+        .balance-observatory {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 5;
+        }
+
+        .observatory-dial {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            border: 2px solid rgba(197,160,89,0.3);
+            background: radial-gradient(circle at center, rgba(197,160,89,0.05), transparent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .observatory-amount {
+            font-family: var(--font-mono);
+            font-size: 3.5rem;
+            color: var(--cx-gold);
+            text-shadow: 0 0 40px rgba(197,160,89,0.3);
+            letter-spacing: -0.05em;
+            text-align: center;
+        }
+
+        .observatory-label {
+            font-family: var(--font-lux);
+            font-size: 1.5rem;
+            color: #888;
+            font-style: italic;
+            margin-top: 1rem;
+        }
+
+        .risk-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3rem;
+            margin-top: 4rem;
+        }
+
+        .metric-tile {
+            text-align: center;
+            padding: 2rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            background: rgba(20,20,20,0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 2.5rem;
+            color: var(--cx-green);
+            font-weight: bold;
+        }
+
+        .metric-value.critical { color: var(--cx-rubin); }
+        .metric-value.warning { color: var(--cx-amber); }
+
+        .metric-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: #666;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-top: 0.5rem;
+        }
+
+        /* Priority Grid System */
+        .priority-cluster {
+            padding: 4rem 3rem;
+            position: relative;
+        }
+
+        .cluster-header {
+            font-family: var(--font-engrave);
+            font-size: 0.9rem;
+            color: var(--cx-gold);
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            margin-bottom: 3rem;
+            padding-left: 1.5rem;
+            border-left: 3px solid var(--cx-gold);
+        }
+
+        .cluster-header.critical {
+            color: var(--cx-rubin);
+            border-left-color: var(--cx-rubin);
+        }
+
+        /* Dynamic Card Grid */
+        .case-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            position: relative;
+        }
+
+        /* Executive Card */
+        .exec-card {
+            position: relative;
+            background: rgba(20,20,20,0.8);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 2.5rem;
+            transition: all 0.6s var(--ease-luxury);
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+            overflow: hidden;
+        }
+
+        .exec-card.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .exec-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--cx-gold), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.8s var(--ease-luxury);
+        }
+
+        .exec-card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .exec-card:hover {
+            border-color: rgba(197,160,89,0.4);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            transform: translateY(-4px) scale(1.02);
+        }
+
+        /* Size Variants (Dynamic Scaling) */
+        .exec-card.size-xl {
+            grid-column: span 2;
+            grid-row: span 2;
+            border-width: 2px;
+        }
+
+        .exec-card.size-lg {
+            grid-column: span 2;
+            border-width: 2px;
+        }
+
+        .exec-card.size-md {
+            /* default */
+        }
+
+        /* Risk Variants */
+        .exec-card.risk-critical {
+            border-color: var(--cx-rubin);
+            background: linear-gradient(135deg, rgba(30,10,10,0.9), rgba(10,10,10,0.95));
+            box-shadow: 0 0 40px rgba(224,17,95,0.15);
+        }
+
+        .exec-card.risk-critical::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle at top right, var(--cx-rubin), transparent);
+            opacity: 0.3;
+        }
+
+        .exec-card.risk-high {
+            border-color: var(--cx-amber);
+            background: linear-gradient(135deg, rgba(30,20,10,0.9), rgba(10,10,10,0.95));
+        }
+
+        /* Urgent Time Marker */
+        .exec-card.urgent {
+            animation: urgent-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes urgent-pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255,149,0,0.2); }
+            50% { box-shadow: 0 0 40px rgba(255,149,0,0.4); }
+        }
+
+        /* Card Content */
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #666;
+        }
+
+        .card-priority {
+            padding: 0.25rem 0.75rem;
+            border: 1px solid currentColor;
+            border-radius: 2px;
+        }
+
+        .card-priority.critical {
+            color: var(--cx-rubin);
+            background: rgba(224,17,95,0.1);
+        }
+
+        .card-priority.high {
+            color: var(--cx-amber);
+            background: rgba(255,149,0,0.1);
+        }
+
+        .card-title {
+            font-family: var(--font-lux);
+            font-size: 1.8rem;
+            color: #fff;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        .size-xl .card-title {
+            font-size: 2.8rem;
+        }
+
+        .size-lg .card-title {
+            font-size: 2.2rem;
+        }
+
+        .card-amount {
+            font-family: var(--font-mono);
+            font-size: 1.6rem;
+            color: var(--cx-green);
+            font-weight: bold;
+            display: block;
+            margin-bottom: 1.5rem;
+        }
+
+        .size-xl .card-amount {
+            font-size: 2.5rem;
+        }
+
+        .risk-critical .card-amount {
+            color: var(--cx-rubin);
+            text-shadow: 0 0 20px rgba(224,17,95,0.4);
+        }
+
+        .card-context {
+            font-family: var(--font-ui);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #aaa;
+            font-weight: 300;
+            border-left: 1px solid #444;
+            padding-left: 1rem;
+        }
+
+        .size-xl .card-context {
+            font-size: 1.1rem;
+        }
+
+        .card-footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .time-badge {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: #666;
+            letter-spacing: 0.1em;
+        }
+
+        .time-badge.urgent {
+            color: var(--cx-amber);
+            font-weight: bold;
+        }
+
+        /* Hover Displacement Effect (CSS-only) */
+        .exec-card.risk-critical:hover {
+            filter: hue-rotate(5deg) contrast(1.05);
+        }
+
+        /* Exit Control */
+        .exec-exit-btn {
+            position: fixed;
+            bottom: 3rem;
+            right: 3rem;
+            z-index: 200;
+            padding: 1rem 2rem;
+            background: rgba(20,20,20,0.95);
+            border: 1px solid var(--cx-gold);
+            color: var(--cx-gold);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s var(--ease-luxury);
+            backdrop-filter: blur(10px);
+        }
+
+        .exec-exit-btn:hover {
+            background: var(--cx-gold);
+            color: #000;
+            box-shadow: 0 10px 40px rgba(197,160,89,0.3);
+        }
+
+        /* ============================================
+           OPERATIONAL UI (STANDARD MODE)
+           ============================================ */
+
+        .sapphire-panel {
+            background: var(--cx-glass);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .sapphire-panel:hover {
+            border-color: rgba(197, 160, 89, 0.3);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+        }
+
+        .incident-card {
+            border-left: 2px solid transparent;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .incident-card:hover {
+            border-left-color: var(--cx-gold);
+            background: linear-gradient(90deg, rgba(197,160,89,0.05), transparent);
+            transform: translateX(4px);
+        }
+
+        .impact-crash {
+            animation: crash-shake 0.4s var(--ease-impact) both;
+            color: #ff3333 !important;
+            text-shadow: 2px 2px 0px rgba(0,0,0,1);
+        }
+
+        @keyframes crash-shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* Chronos Dial */
+        .chronos-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 20000;
+            background: rgba(5,5,5,0.98);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .complication-dial {
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            background: radial-gradient(circle at center, #111, #000);
+            box-shadow: 0 0 80px rgba(0,0,0,1);
+        }
+
+        .marker {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            width: 2px;
+            height: 12px;
+            background: #444;
+            transform-origin: 50% 180px;
+        }
+
+        .hand-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .luxury-hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            width: 14px;
+            height: 155px;
+            background: linear-gradient(90deg, #7a5e25 40%, var(--cx-gold) 50%, #fff 55%, var(--cx-gold) 60%);
+            transform-origin: bottom center;
+            z-index: 50;
+        }
+
+        .hand-knob {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            cursor: grab;
+            pointer-events: auto;
+            z-index: 100;
+            border: 1px dashed rgba(197, 160, 89, 0.2);
+        }
+
+        .currency-particle {
+            position: fixed;
+            top: 70px;
+            color: var(--cx-gold);
+            font-family: var(--font-mono);
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 10000;
+            animation: fall-spin 1.5s forwards;
+            text-shadow: 0 0 5px rgba(197, 160, 89, 0.6);
+            opacity: 0;
+        }
+
+        @keyframes fall-spin {
+            0% { transform: translateY(0) rotateY(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(600px) rotateY(720deg) scale(0.5); opacity: 0; }
+        }
+
+        .power-track {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #111;
+            z-index: 50;
+        }
+
+        .power-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cx-green), var(--cx-gold));
+            box-shadow: 0 0 15px var(--cx-green);
+            transition: width 1s ease;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #333; border: 1px solid #000; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--cx-gold); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- ICONS ---
+        const Icon = ({ path, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="square" strokeLinejoin="miter" className={className}>
+                <path d={path} />
+            </svg>
+        );
+
+        const paths = {
+            watch: "M12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2zm0 18c4.41 0 8-3.59 8-8s-3.59-8-8-8-8 3.59-8 8 3.59 8 8 8zm-1-13h2v6l5.25 3.15-.75 1.23-6.5-3.88V7z",
+            shield: "M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z",
+            trash: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+            edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+            phone: "M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z",
+            save: "M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z",
+            copy: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
+            download: "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
+            upload: "M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"
+        };
+
+        const MagneticButton = ({ children, onClick, className, variant = 'primary', title, component: Component = 'button', ...props }) => {
+            const btnRef = React.useRef(null);
+            const handleMouseMove = (e) => {
+                if (!btnRef.current) return;
+                const rect = btnRef.current.getBoundingClientRect();
+                const x = e.clientX - (rect.left + rect.width / 2);
+                const y = e.clientY - (rect.top + rect.height / 2);
+                btnRef.current.style.transform = `translate(${x*0.1}px, ${y*0.1}px)`;
+            };
+            const handleMouseLeave = () => {
+                if (btnRef.current) btnRef.current.style.transform = `translate(0,0)`;
+            };
+            const base = "relative transition-all duration-300 transform active:scale-95 flex items-center justify-center gap-2 uppercase tracking-widest text-[10px] font-bold select-none border rounded-sm";
+            const variants = {
+                primary: "bg-[#0a1a0f] text-[#00A651] border-[#00A651] hover:bg-[#00A651] hover:text-white shadow-[0_0_20px_rgba(0,166,81,0.1)]",
+                gold: "bg-[#1a1205] text-[#C5A059] border-[#C5A059] hover:bg-[#C5A059] hover:text-black shadow-[0_0_20px_rgba(197,160,89,0.15)]",
+                secondary: "bg-transparent text-gray-500 border-gray-800 hover:border-white hover:text-white",
+                icon: "w-8 h-8 rounded-full border-gray-800 text-gray-600 hover:text-[#C5A059] hover:border-[#C5A059] hover:bg-[#C5A059]/10"
+            };
+            return React.createElement(Component, {
+                ref: btnRef,
+                onClick,
+                onMouseMove: handleMouseMove,
+                onMouseLeave: handleMouseLeave,
+                className: `${base} ${variants[variant]} ${className}`,
+                title,
+                ...props
+            }, children);
+        };
+
+        // --- CHRONOS COMPLICATION ---
+        const DOCTRINE_QUOTES = [
+            "Präzision ist eine Haltung.",
+            "Luxus duldet keine Kompromisse.",
+            "Zeit ist der wahre Luxus.",
+            "Verspätung ist Vertragsbruch.",
+            "Wir verkaufen Zeit.",
+            "Exzellenz ist Detail."
+        ];
+
+        const ChronosComplication = ({ onComplete }) => {
+            const [quote, setQuote] = React.useState(DOCTRINE_QUOTES[0]);
+            const [rotation, setRotation] = React.useState(0);
+            const targetRotation = React.useRef(0);
+            const currentRotation = React.useRef(0);
+            const velocity = React.useRef(0);
+            const isDragging = React.useRef(false);
+            const lastMouseAngle = React.useRef(0);
+            const centerRef = React.useRef(null);
+
+            React.useEffect(() => {
+                let frame;
+                const loop = () => {
+                    const diff = targetRotation.current - currentRotation.current;
+                    velocity.current = (velocity.current + diff * 0.05) * 0.85;
+                    currentRotation.current += velocity.current;
+                    setRotation(currentRotation.current);
+                    setQuote(DOCTRINE_QUOTES[Math.floor(Math.abs(currentRotation.current)/36) % DOCTRINE_QUOTES.length]);
+                    if (Math.abs(currentRotation.current) >= 360 && Math.abs(diff) < 1 && !isDragging.current) {
+                        onComplete();
+                        return;
+                    }
+                    frame = requestAnimationFrame(loop);
+                };
+                frame = requestAnimationFrame(loop);
+                return () => cancelAnimationFrame(frame);
+            }, [onComplete]);
+
+            const getAngle = (e) => {
+                if (!centerRef.current) return 0;
+                const rect = centerRef.current.getBoundingClientRect();
+                return Math.atan2(e.clientY - (rect.top + rect.height/2), e.clientX - (rect.left + rect.width/2)) * (180/Math.PI) + 90;
+            };
+
+            const handleDown = (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                isDragging.current = true;
+                lastMouseAngle.current = getAngle(e);
+            };
+
+            const handleMove = (e) => {
+                if (!isDragging.current) return;
+                const a = getAngle(e);
+                let d = a - lastMouseAngle.current;
+                if (d < -180) d += 360;
+                if (d > 180) d -= 360;
+                targetRotation.current += d;
+                lastMouseAngle.current = a;
+            };
+
+            const handleUp = () => {
+                isDragging.current = false;
+            };
+
+            React.useEffect(() => {
+                window.addEventListener('mousemove', handleMove);
+                window.addEventListener('mouseup', handleUp);
+                return () => {
+                    window.removeEventListener('mousemove', handleMove);
+                    window.removeEventListener('mouseup', handleUp);
+                };
+            }, []);
+
+            return (
+                <div className="chronos-overlay" onMouseDown={e => e.stopPropagation()}>
+                    <h2 className="text-[#C5A059] font-lux text-2xl mb-12 tracking-[0.3em] uppercase opacity-80">
+                        Manual Synchronization
+                    </h2>
+                    <div className="complication-dial" ref={centerRef} onMouseDown={handleDown} style={{cursor: isDragging.current ? 'grabbing' : 'grab'}}>
+                        {Array.from({length: 12}).map((_, i) => (
+                            <div key={i} className="marker" style={{transform: `rotate(${i*30}deg) translateY(10px)`}} />
+                        ))}
+                        <div className="hand-container" style={{transform: `rotate(${rotation}deg)`}}>
+                            <div className="luxury-hand" />
+                            <div className="hand-knob" />
+                        </div>
+                    </div>
+                    <div className="mt-12 text-center">
+                        <p className="text-gray-400 font-lux italic text-lg" key={quote}>"{quote}"</p>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- EXECUTIVE PROTOCOL V28 ---
+        const ExecutiveProtocolV28 = ({ cases, onClose }) => {
+            const stageRef = React.useRef(null);
+            const [activeContext, setActiveContext] = React.useState('');
+
+            // Calculate Priority Score for Sizing/Sorting
+            const calculatePriorityScore = (c) => {
+                let score = 0;
+
+                // Priority Weight (highest impact)
+                if (c.priority.includes('Legal Action')) score += 1000;
+                else if (c.priority.includes('Legal Threat')) score += 800;
+                else if (c.priority.includes('Trustpilot')) score += 600;
+                else if (c.priority === 'Pressing') score += 300;
+                else score += 100;
+
+                // Amount Weight
+                const amount = parseFloat(c.amount) || 0;
+                score += amount / 100; // €10k = +100 score
+
+                // Time Urgency
+                if (c.waitingSince) {
+                    const days = Math.ceil(Math.abs(new Date() - new Date(c.waitingSince)) / 86400000);
+                    if (days > 90) score += 400;
+                    else if (days > 60) score += 200;
+                    else if (days > 30) score += 100;
+                }
+
+                return score;
+            };
+
+            // Sort and Classify Cases
+            const classified = React.useMemo(() => {
+                const scored = cases.map(c => ({
+                    ...c,
+                    score: calculatePriorityScore(c)
+                })).sort((a, b) => b.score - a.score);
+
+                const critical = scored.filter(c =>
+                    c.priority.includes('Legal') || c.priority.includes('Trustpilot')
+                );
+
+                const high = scored.filter(c =>
+                    !critical.includes(c) && (parseFloat(c.amount) > 20000 || c.priority === 'Pressing')
+                );
+
+                const standard = scored.filter(c =>
+                    !critical.includes(c) && !high.includes(c)
+                );
+
+                return { critical, high, standard };
+            }, [cases]);
+
+            // Calculate Size Class
+            const getSizeClass = (c) => {
+                if (c.score > 1500) return 'size-xl';
+                if (c.score > 800) return 'size-lg';
+                return 'size-md';
+            };
+
+            // Calculate Risk Class
+            const getRiskClass = (c) => {
+                if (c.priority.includes('Legal')) return 'risk-critical';
+                if (c.priority.includes('Trustpilot') || parseFloat(c.amount) > 30000) return 'risk-high';
+                return '';
+            };
+
+            // Urgent Badge
+            const isUrgent = (c) => {
+                if (!c.waitingSince) return false;
+                const days = Math.ceil(Math.abs(new Date() - new Date(c.waitingSince)) / 86400000);
+                return days > 90;
+            };
+
+            // Intersection Observer for Card Visibility
+            React.useEffect(() => {
+                const cards = document.querySelectorAll('.exec-card');
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                        }
+                    });
+                }, { threshold: 0.1 });
+
+                cards.forEach(card => observer.observe(card));
+                return () => observer.disconnect();
+            }, [classified]);
+
+            // Scroll Tracking for Timeline Context
+            React.useEffect(() => {
+                const handleScroll = () => {
+                    const clusters = document.querySelectorAll('.priority-cluster');
+                    const viewportCenter = window.innerHeight / 2;
+
+                    clusters.forEach(cluster => {
+                        const rect = cluster.getBoundingClientRect();
+                        if (rect.top < viewportCenter && rect.bottom > viewportCenter) {
+                            const header = cluster.querySelector('.cluster-header');
+                            if (header) setActiveContext(header.textContent);
+                        }
+                    });
+                };
+
+                const stage = stageRef.current;
+                if (stage) {
+                    stage.addEventListener('scroll', handleScroll);
+                    return () => stage.removeEventListener('scroll', handleScroll);
+                }
+            }, []);
+
+            // Parallax Effect
+            React.useEffect(() => {
+                const handleScroll = () => {
+                    const scrolled = stageRef.current?.scrollTop || 0;
+                    const criticalLayers = document.querySelectorAll('.parallax-layer.critical');
+                    const highLayers = document.querySelectorAll('.parallax-layer.high');
+                    const standardLayers = document.querySelectorAll('.parallax-layer.standard');
+
+                    criticalLayers.forEach(el => {
+                        el.style.transform = `translateY(${scrolled * -0.05}px)`;
+                    });
+
+                    highLayers.forEach(el => {
+                        el.style.transform = `translateY(${scrolled * -0.02}px)`;
+                    });
+
+                    standardLayers.forEach(el => {
+                        el.style.transform = `translateY(${scrolled * 0.01}px)`;
+                    });
+                };
+
+                const stage = stageRef.current;
+                if (stage) {
+                    stage.addEventListener('scroll', handleScroll);
+                    return () => stage.removeEventListener('scroll', handleScroll);
+                }
+            }, []);
+
+            const totalLiability = cases.reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0);
+            const criticalCount = classified.critical.length;
+            const avgAmount = cases.length > 0 ? totalLiability / cases.length : 0;
+
+            const formatEUR = (v) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
+
+            const renderCluster = (title, items, layerClass) => {
+                if (items.length === 0) return null;
+
+                return (
+                    <div className={`priority-cluster parallax-layer ${layerClass}`}>
+                        <h2 className={`cluster-header ${layerClass === 'critical' ? 'critical' : ''}`}>
+                            {title}
+                        </h2>
+                        <div className="case-grid">
+                            {items.map((c, idx) => {
+                                const sizeClass = getSizeClass(c);
+                                const riskClass = getRiskClass(c);
+                                const urgent = isUrgent(c);
+
+                                return (
+                                    <div
+                                        key={c.id}
+                                        className={`exec-card ${sizeClass} ${riskClass} ${urgent ? 'urgent' : ''}`}
+                                        style={{transitionDelay: `${idx * 100}ms`}}
+                                    >
+                                        <div className="card-meta">
+                                            <span className="card-ref">{c.caseNumber}</span>
+                                            <span className={`card-priority ${riskClass === 'risk-critical' ? 'critical' : riskClass === 'risk-high' ? 'high' : ''}`}>
+                                                {c.priority}
+                                            </span>
+                                        </div>
+
+                                        <h3 className="card-title">{c.name}</h3>
+
+                                        <span className="card-amount">{formatEUR(c.amount)}</span>
+
+                                        {c.context && (
+                                            <p className="card-context">"{c.context}"</p>
+                                        )}
+
+                                        <div className="card-footer">
+                                            <span className="text-[10px] font-mono text-gray-600 uppercase tracking-wider">
+                                                {c.type}
+                                            </span>
+                                            {c.waitingSince && (
+                                                <span className={`time-badge ${urgent ? 'urgent' : ''}`}>
+                                                    {Math.ceil(Math.abs(new Date() - new Date(c.waitingSince)) / 86400000)}d waiting
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="executive-overlay-v28 active">
+                    {/* Timeline Header */}
+                    <div className="exec-timeline-header">
+                        <div className="timeline-title">Escalation Ledger</div>
+                        <div className={`timeline-context ${activeContext.includes('CRITICAL') ? 'active' : ''}`}>
+                            {activeContext || 'Strategic Overview'}
+                        </div>
+                        <div className="text-[#C5A059] font-mono text-xs tracking-widest">
+                            {cases.length} OPEN • {formatEUR(totalLiability)}
+                        </div>
+                    </div>
+
+                    {/* Main Stage */}
+                    <div className="exec-stage-v28" ref={stageRef}>
+                        {/* Balance Observatory */}
+                        <div className="balance-observatory">
+                            <div className="observatory-dial">
+                                <div>
+                                    <div className="observatory-amount">
+                                        {formatEUR(totalLiability)}
+                                    </div>
+                                    <div className="observatory-label">Total Exposure</div>
+                                </div>
+                            </div>
+
+                            <div className="risk-metrics">
+                                <div className="metric-tile">
+                                    <div className={`metric-value ${criticalCount > 0 ? 'critical' : ''}`}>
+                                        {criticalCount}
+                                    </div>
+                                    <div className="metric-label">Critical Cases</div>
+                                </div>
+                                <div className="metric-tile">
+                                    <div className="metric-value">{cases.length}</div>
+                                    <div className="metric-label">Total Cases</div>
+                                </div>
+                                <div className="metric-tile">
+                                    <div className="metric-value">{formatEUR(avgAmount)}</div>
+                                    <div className="metric-label">Avg. Value</div>
+                                </div>
+                            </div>
+
+                            <div className="mt-16 text-gray-600 font-mono text-[10px] tracking-[0.3em] uppercase animate-pulse">
+                                ↓ Scroll to Inspect
+                            </div>
+                        </div>
+
+                        {/* Priority Clusters */}
+                        {renderCluster('/// CRITICAL PRIORITY', classified.critical, 'critical')}
+                        {renderCluster('/// HIGH VALUE', classified.high, 'high')}
+                        {renderCluster('/// STANDARD QUEUE', classified.standard, 'standard')}
+
+                        <div style={{height: '30vh'}}></div>
+                    </div>
+
+                    {/* Exit Button */}
+                    <button className="exec-exit-btn" onClick={onClose}>
+                        Terminate Protocol
+                    </button>
+                </div>
+            );
+        };
+
+        // --- MAIN APP ---
+        const EscalationCockpit = () => {
+            const [cases, setCases] = React.useState(() => {
+                try {
+                    const v28 = localStorage.getItem('cx_data_v28');
+                    if (v28) return JSON.parse(v28).map(c => ({...c, isNew: false}));
+                    const v27 = localStorage.getItem('cx_data_v27');
+                    if (v27) return JSON.parse(v27).map(c => ({...c, isNew: false}));
+                    return [];
+                } catch {
+                    return [];
+                }
+            });
+
+            const [formData, setFormData] = React.useState({
+                name: '',
+                caseNumber: '',
+                amount: '',
+                type: 'Refund (Cancellation)',
+                priority: 'Uneasy',
+                waitingSince: '',
+                context: '',
+                edd: ''
+            });
+
+            const [editingId, setEditingId] = React.useState(null);
+            const [editFormData, setEditFormData] = React.useState(null);
+            const [showChronos, setShowChronos] = React.useState(false);
+            const [warpEffect, setWarpEffect] = React.useState(false);
+            const [execMode, setExecMode] = React.useState(false);
+            const [konamiIntro, setKonamiIntro] = React.useState(false);
+            const [showMindfulness, setShowMindfulness] = React.useState(false);
+            const [activePhoneId, setActivePhoneId] = React.useState(null);
+            const [autoSaveTrigger, setAutoSaveTrigger] = React.useState(false);
+            const [impactKey, setImpactKey] = React.useState(0);
+            const [particles, setParticles] = React.useState([]);
+            const fileInputRef = React.useRef(null);
+
+            // Auto-save
+            React.useEffect(() => {
+                const clean = cases.map(({isNew, ...r}) => r);
+                localStorage.setItem('cx_data_v28', JSON.stringify(clean));
+                setAutoSaveTrigger(true);
+                setTimeout(() => setAutoSaveTrigger(false), 2000);
+            }, [cases]);
+
+            // Konami Code
+            React.useEffect(() => {
+                const k = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+                let i = 0;
+                const h = (e) => {
+                    if (e.key === k[i]) {
+                        i++;
+                        if (i === k.length) {
+                            if (execMode) {
+                                setExecMode(false);
+                            } else {
+                                setKonamiIntro(true);
+                                setTimeout(() => {
+                                    setKonamiIntro(false);
+                                    setExecMode(true);
+                                }, 3000);
+                            }
+                            i = 0;
+                        }
+                    } else {
+                        i = 0;
+                    }
+                };
+                window.addEventListener('keydown', h);
+                return () => window.removeEventListener('keydown', h);
+            }, [execMode]);
+
+            const { liability, power } = React.useMemo(() => {
+                let l = 0, r = 0;
+                cases.forEach(c => {
+                    l += parseFloat(c.amount || 0);
+                    if (['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority)) r++;
+                });
+                return { liability: l, power: Math.max(0, 100 - (r * 15)) };
+            }, [cases]);
+
+            const handleAdd = () => {
+                if (!formData.name) return;
+
+                const amt = formData.amount.replace(',', '.').replace(/[^0-9.]/g, '');
+                let ref = formData.caseNumber;
+                if (!ref) {
+                    ref = (Math.random() > 0.5 ? 'SR-' : 'X-') + Math.floor(10000 + Math.random() * 90000);
+                } else if (!ref.includes('-') && !ref.startsWith('CX')) {
+                    ref = (Math.random() > 0.5 ? 'SR-' : 'X-') + ref;
+                }
+
+                if (formData.type === 'Delivery Issue' && formData.waitingSince) {
+                    if (Math.ceil(Math.abs(new Date() - new Date(formData.waitingSince)) / 86400000) > 60) {
+                        setShowChronos(true);
+                    }
+                }
+
+                if (['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(formData.priority)) {
+                    setImpactKey(Date.now());
+                    setParticles(Array.from({length: 25}));
+                    setTimeout(() => setParticles([]), 2000);
+                }
+
+                const newCase = {
+                    ...formData,
+                    caseNumber: ref,
+                    amount: amt,
+                    id: Date.now().toString(),
+                    dateAdded: new Date().toISOString(),
+                    calls: 0,
+                    isNew: true
+                };
+
+                setTimeout(() => {
+                    setCases(prev => prev.map(c => c.id === newCase.id ? {...c, isNew: false} : c));
+                }, 2000);
+
+                setCases(prev => [newCase, ...prev]);
+
+                if ((cases.length + 1) % 5 === 0) setShowMindfulness(true);
+
+                setFormData({
+                    name: '',
+                    caseNumber: '',
+                    amount: '',
+                    type: 'Refund (Cancellation)',
+                    priority: 'Uneasy',
+                    waitingSince: '',
+                    context: '',
+                    edd: ''
+                });
+            };
+
+            const onChronosDone = () => {
+                setShowChronos(false);
+                setWarpEffect(true);
+                setTimeout(() => setWarpEffect(false), 1200);
+            };
+
+            const formatEUR = (v) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(v);
+
+            const startEdit = (c) => {
+                setEditingId(c.id);
+                setEditFormData({...c});
+            };
+
+            const saveEdit = () => {
+                const a = String(editFormData.amount).replace(',', '.').replace(/[^0-9.]/g, '');
+                setCases(cases.map(c => c.id === editingId ? {...editFormData, amount: a} : c));
+                setEditingId(null);
+            };
+
+            const deleteCase = (id) => {
+                if (confirm('Löschen?')) setCases(cases.filter(c => c.id !== id));
+            };
+
+            const addCall = (id) => {
+                setCases(cases.map(c => c.id === id ? {...c, calls: (c.calls || 0) + 1} : c));
+                setActivePhoneId(id);
+                setTimeout(() => setActivePhoneId(null), 500);
+            };
+
+            const exportCSV = () => {
+                const csv = [
+                    "Ref,Name,Amt,Prio,Type,Since,Context,EDD,Calls",
+                    ...cases.map(c => `${c.caseNumber},"${c.name}",${c.amount},${c.priority},${c.type},${c.waitingSince},"${c.context}",${c.edd || ''},${c.calls || 0}`)
+                ].join("\n");
+                const l = document.createElement("a");
+                l.href = encodeURI("data:text/csv;charset=utf-8," + csv);
+                l.download = `CX_${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(l);
+                l.click();
+                document.body.removeChild(l);
+            };
+
+            const handleImport = (e) => {
+                const f = e.target.files[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = (ev) => {
+                    const lines = ev.target.result.split('\n');
+                    const newC = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        if (!lines[i].trim()) continue;
+                        const c = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                        if (c.length >= 7) {
+                            const cl = (s) => s ? s.replace(/^"|"$/g, '') : '';
+                            if (!cases.some(x => x.caseNumber === cl(c[0]))) {
+                                newC.push({
+                                    id: Date.now() + Math.random(),
+                                    caseNumber: cl(c[0]),
+                                    name: cl(c[1]),
+                                    amount: cl(c[2]),
+                                    priority: cl(c[3]),
+                                    type: cl(c[4]),
+                                    waitingSince: cl(c[5]),
+                                    context: cl(c[6]),
+                                    edd: cl(c[7]),
+                                    calls: parseInt(cl(c[8]) || '0'),
+                                    isNew: true
+                                });
+                            }
+                        }
+                    }
+                    if (newC.length > 0) setCases(p => [...newC, ...p]);
+                };
+                r.readAsText(f);
+                e.target.value = '';
+            };
+
+            const genBrief = () => {
+                const p = cases.filter(c => ['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority));
+                let t = `Betreff: Eskalations-Report ${new Date().toLocaleDateString('de-DE')}\n\nHi,\n\nbitte um Prio-Prüfung:\n\n`;
+                if (p.length === 0) t += "(Alles ruhig)\n\n";
+                p.forEach((c, i) => {
+                    t += `${i+1}. [${c.priority}] ${c.name} (${c.caseNumber}) | ${formatEUR(c.amount)}\n   - ${c.type}\n   - ${c.context}\n\n`;
+                });
+                return t + "VG";
+            };
+
+            const sorted = [...cases].sort((a, b) => {
+                const s = p => p.includes('Legal') ? 2 : p.includes('Trustpilot') ? 1 : 0;
+                return s(b.priority) - s(a.priority) || parseFloat(b.amount) - parseFloat(a.amount);
+            });
+
+            return (
+                <div className={`min-h-screen pb-20 relative ${warpEffect ? 'warp-effect' : ''}`}>
+
+                    {/* EXECUTIVE MODE */}
+                    {execMode && <ExecutiveProtocolV28 cases={cases} onClose={() => setExecMode(false)} />}
+
+                    {/* OVERLAYS */}
+                    {showChronos && <ChronosComplication onComplete={onChronosDone} />}
+                    {konamiIntro && (
+                        <div className="fixed inset-0 z-[10000] bg-black flex flex-col items-center justify-center">
+                            <h1 className="text-4xl md:text-6xl text-[#C5A059] font-lux italic text-center px-4 animate-[fadeIn_2s_ease-out]">
+                                "True luxury is the mastery of time."
+                            </h1>
+                        </div>
+                    )}
+
+                    {/* IMPACT PARTICLES */}
+                    {particles.length > 0 && particles.map((_, i) => (
+                        <div
+                            key={i}
+                            className="currency-particle"
+                            style={{left: `${15 + Math.random() * 30}%`, animationDuration: `${1 + Math.random()}s`}}
+                        >
+                            {Math.random() > 0.5 ? '€' : '⚠️'}
+                        </div>
+                    ))}
+
+                    {/* OPERATIONAL UI */}
+                    <div className={`operational-layer ${execMode ? 'hidden' : ''}`}>
+                        <div className="power-track">
+                            <div className="power-fill" style={{width: `${power}%`}}></div>
+                        </div>
+
+                        <header className="sticky top-0 z-50 sapphire-panel mb-10 border-b border-gray-800 transition-all duration-700">
+                            <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+                                <div className="flex items-center gap-5">
+                                    <div
+                                        key={impactKey}
+                                        className={`p-2 border border-[#222] bg-[#050505] rounded-sm cursor-pointer hover:border-[#C5A059] transition-colors ${particles.length > 0 ? 'impact-crash' : ''}`}
+                                    >
+                                        <Icon path={paths.watch} className="w-5 h-5 text-[#C5A059]" />
+                                    </div>
+                                    <div>
+                                        <h1 className="text-xl text-white font-lux tracking-wider cursor-pointer flex items-baseline">
+                                            <a href="https://www.chronext.de" target="_blank" className="hover:text-[#C5A059] transition-colors">
+                                                CHRONEXT
+                                            </a>
+                                            <span className="text-[10px] font-sans text-gray-500 tracking-[0.2em] ml-3 hover:text-white">
+                                                CONFIDENTIAL
+                                            </span>
+                                        </h1>
+                                        <div className="flex items-center gap-4 mt-1">
+                                            <p className="text-[9px] font-mono text-[#00A651] uppercase flex items-center gap-2">
+                                                {autoSaveTrigger ? (
+                                                    <Icon path={paths.save} className="w-3 h-3 animate-pulse" />
+                                                ) : (
+                                                    <Icon path={paths.save} className="w-3 h-3" />
+                                                )}
+                                                {autoSaveTrigger ? 'AUTO-SYNCING...' : 'LOCAL ENCRYPTION: ACTIVE'}
+                                            </p>
+                                            <span className={`text-[9px] font-mono transition-colors duration-200 ${particles.length > 0 ? 'text-red-600 font-bold scale-110' : 'text-[#C5A059]'}`}>
+                                                | LIABILITY: {formatEUR(liability)}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </header>
+
+                        <main className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-10 relative z-10">
+                            <div className="lg:col-span-2 space-y-10">
+                                <section className="sapphire-panel p-8 relative group">
+                                    <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none transition-opacity group-hover:opacity-10">
+                                        <Icon path={paths.watch} className="w-48 h-48 text-white" />
+                                    </div>
+                                    <div className="flex items-center gap-3 mb-8 border-b border-gray-800 pb-4">
+                                        <span className="w-0.5 h-4 bg-[#C5A059]"></span>
+                                        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#C5A059]">
+                                            New Complication
+                                        </h2>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6 relative z-10">
+                                        <div className="space-y-1">
+                                            <label className="text-[9px] uppercase text-gray-500 tracking-widest">Kunde</label>
+                                            <input
+                                                className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none font-lux italic transition-colors"
+                                                placeholder="Name"
+                                                value={formData.name}
+                                                onChange={e => setFormData({...formData, name: e.target.value})}
+                                            />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label className="text-[9px] uppercase text-gray-500 tracking-widest">Ref ID (Auto)</label>
+                                            <input
+                                                className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none font-mono"
+                                                placeholder="X../SR../PO.."
+                                                value={formData.caseNumber}
+                                                onChange={e => setFormData({...formData, caseNumber: e.target.value})}
+                                            />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label className="text-[9px] uppercase text-gray-500 tracking-widest">Betrag</label>
+                                            <input
+                                                type="number"
+                                                className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none font-mono"
+                                                placeholder="0.00"
+                                                value={formData.amount}
+                                                onChange={e => setFormData({...formData, amount: e.target.value})}
+                                            />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label className="text-[9px] uppercase text-gray-500 tracking-widest">Prio</label>
+                                            <select
+                                                className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none"
+                                                value={formData.priority}
+                                                onChange={e => setFormData({...formData, priority: e.target.value})}
+                                            >
+                                                <option>Uneasy</option>
+                                                <option>Pressing</option>
+                                                <option>Trustpilot Risk</option>
+                                                <option>Legal Threat</option>
+                                                <option>Legal Action Initiated</option>
+                                            </select>
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label className="text-[9px] uppercase text-gray-500 tracking-widest">Typ</label>
+                                            <select
+                                                className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none"
+                                                value={formData.type}
+                                                onChange={e => setFormData({...formData, type: e.target.value})}
+                                            >
+                                                <option>Refund (Cancellation)</option>
+                                                <option>Payout (Sale)</option>
+                                                <option>Delivery Issue</option>
+                                                <option>Service Delay</option>
+                                                <option>Other</option>
+                                            </select>
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label className="text-[9px] uppercase text-gray-500 tracking-widest">Seit</label>
+                                            <input
+                                                type="date"
+                                                className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none font-mono"
+                                                value={formData.waitingSince}
+                                                onChange={e => setFormData({...formData, waitingSince: e.target.value})}
+                                            />
+                                        </div>
+                                        <div className="space-y-1 md:col-span-2">
+                                            <label className="text-[9px] uppercase text-gray-500 tracking-widest">Kontext</label>
+                                            <input
+                                                className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2 text-sm focus:border-[#C5A059] outline-none font-lux italic"
+                                                placeholder="Kurzfassung..."
+                                                value={formData.context}
+                                                onChange={e => setFormData({...formData, context: e.target.value})}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="mt-8 flex justify-end">
+                                        <MagneticButton onClick={handleAdd} variant="gold" className="px-8 py-3">
+                                            <span className="text-xl mr-2">+</span> FALL ERSTELLEN
+                                        </MagneticButton>
+                                    </div>
+                                </section>
+
+                                <div className="space-y-4">
+                                    <div className="flex justify-between items-end border-b border-gray-800 pb-3">
+                                        <span className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">
+                                            Warteschlange: {sorted.length}
+                                        </span>
+                                    </div>
+                                    {sorted.map((c, i) => (
+                                        <div key={c.id} className="incident-card sapphire-panel p-6 relative">
+                                            <div className="flex justify-between items-start">
+                                                <div className="space-y-2 flex-1">
+                                                    <div className="flex items-center gap-3 mb-2">
+                                                        {['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority) && (
+                                                            <Icon path={paths.shield} className="w-3 h-3 text-red-500" />
+                                                        )}
+                                                        <span className={`text-[9px] uppercase font-bold tracking-widest px-2 py-0.5 border ${c.priority.includes('Legal') ? 'border-red-500 text-red-500' : 'border-gray-700 text-gray-500'}`}>
+                                                            {c.priority}
+                                                        </span>
+                                                        <span className="text-[10px] font-mono text-gray-600">{c.waitingSince}</span>
+                                                    </div>
+                                                    <h3 className="text-2xl text-white font-lux">{c.name}</h3>
+                                                    <p className="text-[10px] font-mono text-[#C5A059] uppercase tracking-wider">
+                                                        {c.caseNumber} // {c.type}
+                                                    </p>
+                                                    {c.context && (
+                                                        <p className="text-sm text-gray-400 font-light mt-3 max-w-lg italic leading-relaxed">
+                                                            "{c.context}"
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div className="flex flex-col items-end gap-4">
+                                                    <span className="font-mono text-xl text-[#00A651]">{formatEUR(c.amount)}</span>
+                                                    <div className="flex gap-3">
+                                                        <MagneticButton variant="icon" onClick={() => startEdit(c)}>
+                                                            <Icon path={paths.edit} className="w-4 h-4" />
+                                                        </MagneticButton>
+                                                        <MagneticButton variant="icon" onClick={() => addCall(c.id)}>
+                                                            <div className="relative">
+                                                                <Icon path={paths.phone} className="w-4 h-4" />
+                                                                {c.calls > 0 && (
+                                                                    <span className="absolute -top-2 -right-2 bg-red-600 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-lg">
+                                                                        {c.calls}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </MagneticButton>
+                                                        <MagneticButton variant="icon" onClick={() => deleteCase(c.id)}>
+                                                            <Icon path={paths.trash} className="w-4 h-4" />
+                                                        </MagneticButton>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="lg:col-span-1 space-y-8">
+                                <div className="sapphire-panel p-6">
+                                    <h4 className="text-[10px] font-bold text-[#C5A059] uppercase tracking-widest mb-4 flex items-center gap-2">
+                                        <span className="w-1.5 h-1.5 bg-[#C5A059] rounded-full"></span> Executive Briefing
+                                    </h4>
+                                    <div className="bg-[#080808] p-4 border border-gray-800 h-64 overflow-y-auto mb-4 font-mono text-[10px] text-gray-400 leading-relaxed whitespace-pre-wrap">
+                                        {genBrief()}
+                                    </div>
+                                    <MagneticButton
+                                        onClick={() => navigator.clipboard.writeText(genBrief())}
+                                        variant="secondary"
+                                        className="w-full py-3"
+                                    >
+                                        <Icon path={paths.copy} className="w-4 h-4 mr-2" /> TEXT KOPIEREN
+                                    </MagneticButton>
+                                </div>
+                                <div className="flex gap-2">
+                                    <MagneticButton onClick={exportCSV} variant="gold" className="flex-1 py-4 text-center">
+                                        <Icon path={paths.download} className="w-4 h-4 mr-2" /> EXPORT
+                                    </MagneticButton>
+                                    <MagneticButton
+                                        onClick={() => fileInputRef.current.click()}
+                                        variant="secondary"
+                                        className="w-16 py-4"
+                                        title="Import CSV"
+                                    >
+                                        <Icon path={paths.upload} className="w-4 h-4" />
+                                        <input
+                                            type="file"
+                                            ref={fileInputRef}
+                                            onChange={handleImport}
+                                            className="hidden"
+                                            accept=".csv"
+                                        />
+                                    </MagneticButton>
+                                </div>
+                            </div>
+                        </main>
+                    </div>
+
+                    {/* EDIT MODAL */}
+                    {editingId && editFormData && (
+                        <div className="fixed inset-0 z-[10000] bg-black/95 flex items-center justify-center backdrop-blur-md">
+                            <div className="sapphire-panel p-8 w-full max-w-2xl border border-[#C5A059]/50 relative">
+                                <h2 className="text-xl font-lux text-white mb-6 tracking-wide flex items-center gap-3">
+                                    <span className="text-[#C5A059]">///</span> CASE FILE UPDATE
+                                </h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                                    <div className="space-y-1">
+                                        <label className="text-[9px] uppercase text-gray-500">Kunde</label>
+                                        <input
+                                            className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white"
+                                            value={editFormData.name}
+                                            onChange={e => setEditFormData({...editFormData, name: e.target.value})}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-[9px] uppercase text-gray-500">Betrag</label>
+                                        <input
+                                            className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white font-mono"
+                                            value={editFormData.amount}
+                                            onChange={e => setEditFormData({...editFormData, amount: e.target.value})}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-[9px] uppercase text-gray-500">Status</label>
+                                        <select
+                                            className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white"
+                                            value={editFormData.priority}
+                                            onChange={e => setEditFormData({...editFormData, priority: e.target.value})}
+                                        >
+                                            <option>Uneasy</option>
+                                            <option>Pressing</option>
+                                            <option>Trustpilot Risk</option>
+                                            <option>Legal Threat</option>
+                                            <option>Legal Action Initiated</option>
+                                        </select>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-[9px] uppercase text-gray-500">Seit</label>
+                                        <input
+                                            type="date"
+                                            className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white font-mono"
+                                            value={editFormData.waitingSince}
+                                            onChange={e => setEditFormData({...editFormData, waitingSince: e.target.value})}
+                                        />
+                                    </div>
+                                    <div className="col-span-2 space-y-1">
+                                        <label className="text-[9px] uppercase text-gray-500">Kontext Update</label>
+                                        <input
+                                            className="w-full bg-[#080808] border border-gray-700 p-2 text-sm text-white font-lux italic"
+                                            value={editFormData.context}
+                                            onChange={e => setEditFormData({...editFormData, context: e.target.value})}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="flex justify-end gap-4">
+                                    <MagneticButton variant="secondary" onClick={() => setEditingId(null)} className="px-6 py-2">
+                                        CANCEL
+                                    </MagneticButton>
+                                    <MagneticButton variant="gold" onClick={saveEdit} className="px-6 py-2">
+                                        CONFIRM UPDATE
+                                    </MagneticButton>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* MINDFULNESS MODAL */}
+                    {showMindfulness && (
+                        <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center backdrop-blur-xl" onClick={() => setShowMindfulness(false)}>
+                            <div className="text-center p-10 border border-[#00A651]/20 rounded-full w-[500px] h-[500px] flex flex-col items-center justify-center relative overflow-hidden">
+                                <div className="absolute inset-0 bg-[#00A651]/5 rounded-full animate-pulse"></div>
+                                <h2 className="text-4xl font-lux text-white mb-6 italic relative z-10">Decompress</h2>
+                                <p className="text-gray-400 font-mono text-xs relative z-10 mb-8 max-w-xs mx-auto leading-relaxed">
+                                    "Die schlechte Nachricht gehört der Firma.<br/>Die Übermittlung gehört mir."
+                                </p>
+                                <MagneticButton onClick={() => setShowMindfulness(false)} variant="primary" className="px-8 py-3 rounded-full relative z-10">
+                                    Resume Protocol
+                                </MagneticButton>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<EscalationCockpit />);
+    </script>
+</body>
+</html>
