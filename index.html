@@ -44,6 +44,44 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500;700&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
 
     <style>
+
+        /* Ergänzung im <style> Block */
+
+.exec-stage { 
+    flex: 1; 
+    height: 100vh; 
+    overflow-y: scroll; 
+    scroll-behavior: smooth; 
+    background: radial-gradient(ellipse at center top, #111 0%, #000 100%); 
+    padding-bottom: 50vh; /* Erlaubt das Zentrieren des letzten Tickets */
+}
+
+.story-card {
+    margin: 10vh auto;
+    width: 80%;
+    max-width: 800px;
+    padding: 3rem;
+    background: rgba(15, 15, 15, 0.95); /* Solider Hintergrund gegen Transparenz */
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.6s var(--ease-luxury);
+    opacity: 0.15; /* Inaktive Tickets sind dezent */
+    transform: scale(0.95);
+    backdrop-filter: blur(10px);
+}
+
+/* Der Fokus-Zustand für das aktive Ticket beim Scrollen */
+.story-card.focus {
+    opacity: 1;
+    transform: scale(1);
+    border-color: var(--cx-gold);
+    box-shadow: 0 0 50px rgba(197, 160, 89, 0.15);
+}
+
+/* Spezielle Hervorhebung für kritische Fälle im Präsentationsmodus */
+.story-card.crit.focus {
+    border-color: var(--cx-rubin);
+    box-shadow: 0 0 50px rgba(224, 17, 95, 0.2);
+}
         :root {
             /* --- COLOR PALETTE: HAUTE HORLOGERIE --- */
             --cx-green: #00A651;
@@ -125,6 +163,14 @@
         @keyframes kinetic { from { opacity: 0; transform: translateY(30px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
         /* --- EXECUTIVE PROTOCOL (CFO DASHBOARD) --- */
+        // Innerhalb von ExecutiveProtocol -> sortedExec.map(c => ...)
+<div 
+    key={c.id} 
+    data-id={c.id} 
+    className={`story-card ${['Legal Threat', 'Legal Action Initiated', 'Trustpilot Risk'].includes(c.priority) ? 'crit' : ''} ${activeId === c.id ? 'focus' : ''}`}
+>
+    {/* Content */}
+</div>
         .exec-overlay { position: fixed; inset: 0; z-index: 5000; background: #030303; display: flex; opacity: 0; pointer-events: none; transition: opacity 1s var(--ease-luxury); }
         .exec-overlay.active { opacity: 1; pointer-events: auto; }
         
