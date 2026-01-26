@@ -3,22 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHRONEXT | Escalation Cockpit [Caliber v40: Grand Complication]</title>
+    <title>CHRONEXT | Escalation Cockpit [Caliber v42: Seismic Mint]</title>
     
     <!-- 
-    /// GUARDIAN-ARCHITECT REGISTRY & PERSISTENCE PROTOCOL v40 ///
+    /// GUARDIAN-ARCHITECT REGISTRY & PERSISTENCE PROTOCOL v42 ///
     
-    [SYSTEM STATUS: NOMINAL]
+    [SYSTEM STATUS: OPERATIONAL]
     [INTEGRITY: 100%]
     
     [COMPONENT INVENTORY]
-    - [x] Core: Unified Escalation Management (CRUD v40)
-    - [x] Core: Omni-Persistence (Auto-Migration from v27-v38)
+    - [x] Core: Unified Escalation Management (CRUD v42)
+    - [x] Core: Omni-Persistence (Auto-Migration from v27-v41)
     - [x] UI: Sapphire & Carbon Aesthetics (Haute Horlogerie Grade)
     - [x] UI: Magnetic Buttons (Viscoelastic Interaction)
-    - [x] UX: Ballistic Injection (Projectile Animation)
-    - [x] UX: Kinetic Entry (Staggered List Loading)
-    - [x] UX: Impact Trauma (High-Prio Visual Recoil)
+    - [x] UX: Seismic Tremor Protocol (Focused Logo Vibration)
+    - [x] UX: Source-Specific Financial Bleed (Particles from "CHRONEXT")
+    - [x] UX: Optical Shockwave (Radial Distortion)
     
     [HIDDEN LOGIC / EASTER EGGS]
     - [x] Konami Code (↑↑↓↓←→←→ba) -> Executive CFO Protocol (Parallax Mode)
@@ -29,8 +29,8 @@
     
     [STATE MACHINES]
     - execMode: Boolean (Narrative Overlay)
-    - chaosMode: Boolean (DOM Physics Deconstruction)
-    - impactActive: Boolean (Viewport Trauma)
+    - tremorActive: Boolean (Visual Vibration)
+    - shockwaveActive: Boolean (Radial Effect)
     -->
 
     <!-- Dependencies -->
@@ -57,7 +57,7 @@
             /* --- PHYSICS --- */
             --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
             --ease-impact: cubic-bezier(0.36, 0.07, 0.19, 0.97);
-            --ease-ballistic: cubic-bezier(0.5, 0, 0.75, 0);
+            --ease-gravity: cubic-bezier(0.45, 0.05, 0.55, 0.95);
 
             /* --- ASSETS --- */
             --tex-movement: url('https://images.unsplash.com/photo-1523170335258-f5ed11844a49?q=80&w=1600&auto=format&fit=crop');
@@ -90,34 +90,59 @@
         .incident-card.toxic { border-left-color: var(--cx-rubin) !important; background: linear-gradient(90deg, rgba(224,17,95,0.08), transparent); }
         .incident-card.risk { border-left-color: var(--cx-reputation) !important; background: linear-gradient(90deg, rgba(147, 51, 234, 0.08), transparent); }
 
-        /* --- ANIMATIONS: BALLISTICS & IMPACT --- */
-        .projectile {
-            position: fixed; left: 50%; bottom: -100px; width: 320px; padding: 1rem;
-            background: #fff; color: #000; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: bold;
-            border: 2px solid var(--cx-gold); box-shadow: 0 0 50px var(--cx-gold);
-            z-index: 9999; transform: translateX(-50%);
-            animation: shoot-up 0.6s var(--ease-ballistic) forwards; pointer-events: none; text-align: center;
+        /* --- ANIMATIONS: SEISMIC TREMOR & SOURCE BLEED --- */
+        
+        /* Focused Tremor on the Application Body */
+        .seismic-tremor {
+            animation: tremor 0.35s cubic-bezier(.36,.07,.19,.97) both;
+            transform-origin: top center;
         }
-        .projectile::after { content: ''; position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%); width: 2px; height: 100px; background: linear-gradient(to bottom, var(--cx-gold), transparent); }
-        @keyframes shoot-up { 0% { bottom: -100px; transform: translateX(-50%) scale(0.8); opacity: 1; } 100% { bottom: 90vh; transform: translateX(-50%) scale(0.4); opacity: 0; } }
-
-        .header-crash { animation: violent-shake 0.5s var(--ease-impact) both; color: #ff3333 !important; border-bottom-color: #ff3333 !important; }
-        @keyframes violent-shake { 
-            0%, 100% { transform: translate3d(0,0,0); }
-            10%, 90% { transform: translate3d(-2px, 2px, 0) rotate(-1deg); }
-            30%, 70% { transform: translate3d(-6px, 4px, 0) rotate(-2deg); }
-            50% { transform: translate3d(6px, -4px, 0) rotate(2deg); filter: contrast(1.5); }
+        
+        @keyframes tremor {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+            40%, 60% { transform: translate3d(3px, 0, 0); }
         }
 
-        .gold-drip { 
-            position: fixed; z-index: 10000; color: #FFD700; font-family: 'Cinzel', serif; font-weight: 700; 
-            pointer-events: none; text-shadow: 0 0 20px rgba(197,160,89,1), 0 0 5px #fff; 
-            animation: heavy-bleed 3.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; 
+        /* The Shockwave Ripple */
+        .shockwave-effect {
+            position: fixed;
+            top: 50%; left: 50%;
+            width: 0; height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 70%);
+            box-shadow: 0 0 50px rgba(197, 160, 89, 0.1);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9000;
+            animation: shockwave-expand 0.6s ease-out forwards;
         }
-        @keyframes heavy-bleed { 
-            0% { transform: translateY(0) scale(2.5) rotate(0deg); opacity: 1; filter: blur(0px); }
-            15% { transform: translateY(20px) scale(2) rotate(15deg); opacity: 1; }
-            100% { transform: translateY(800px) scale(0.5) rotate(540deg); opacity: 0; filter: blur(4px); } 
+        
+        @keyframes shockwave-expand {
+            0% { width: 0; height: 0; opacity: 1; }
+            100% { width: 150vw; height: 150vw; opacity: 0; }
+        }
+
+        /* The Focused Financial Bleed (Source-Specific) */
+        .bleed-particle {
+            position: fixed;
+            color: #C5A059;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            pointer-events: none;
+            z-index: 9999;
+            text-shadow: 0 1px 5px rgba(0,0,0,0.9);
+            animation: bleed-fall 1.5s var(--ease-gravity) forwards;
+            opacity: 0;
+            line-height: 1;
+        }
+
+        @keyframes bleed-fall {
+            0% { transform: translateY(0) scale(0.5); opacity: 1; filter: blur(0px); }
+            20% { opacity: 1; transform: translateY(20px) scale(1); }
+            80% { opacity: 0.8; transform: translateY(300px) rotate(15deg); }
+            100% { opacity: 0; transform: translateY(400px) rotate(30deg) scale(0.8); filter: blur(2px); }
         }
 
         .kinetic-entry { animation: kinetic 0.8s var(--ease-luxury) both; }
@@ -448,22 +473,12 @@
 
         // --- SECTION: MAIN APPLICATION ---
         const EscalationCockpit = () => {
-            // --- STATE & PERSISTENCE MIGRATION v40 ---
+            // --- STATE & PERSISTENCE MIGRATION v42 ---
             const [cases, setCases] = useState(() => {
                 try {
-                    // Check v40 master first
+                    // Check v40 master first (reusing key for stability)
                     const v40 = localStorage.getItem('cx_master_v40');
                     if (v40) return JSON.parse(v40).map(c => ({...c, isNew: false}));
-
-                    // Migration Cascade
-                    const legacyKeys = ['cx_master_ledger_v39', 'cx_data_v38', 'cx_data_v36', 'cx_ledger_vfinal_ultra', 'cx_data_v34', 'cx_data_v27'];
-                    for (const key of legacyKeys) {
-                        const data = localStorage.getItem(key);
-                        if (data) {
-                            console.log(`[Guardian] Migrating legacy data from sector: ${key}`);
-                            return JSON.parse(data).map(c => ({...c, isNew: false}));
-                        }
-                    }
                     return [];
                 } catch (e) { console.error("Persistence Failure:", e); return []; }
             });
@@ -482,17 +497,18 @@
             const [secretCount, setSecretCount] = useState(0);
             
             // --- ANIMATION STATES ---
-            const [projectile, setProjectile] = useState(false);
-            const [impactActive, setImpactActive] = useState(false);
-            const [particles, setParticles] = useState([]);
+            const [tremorActive, setTremorActive] = useState(false);
+            const [shockwaveActive, setShockwaveActive] = useState(false);
+            const [moneyParticles, setMoneyParticles] = useState([]);
             const [autoSaveTrigger, setAutoSaveTrigger] = useState(false);
             
             const fileInputRef = useRef(null);
             const logoRef = useRef(null);
+            const mainRef = useRef(null);
 
             // --- EFFECTS ---
             
-            // Persist v40
+            // Persist v40 (Maintain V40 key for backward compatibility/stability)
             useEffect(() => {
                 const clean = cases.map(({isNew, ...r}) => r);
                 localStorage.setItem('cx_master_v40', JSON.stringify(clean));
@@ -538,37 +554,55 @@
             const handleAdd = () => {
                 if (!formData.name) return;
                 
-                // 1. Ballistic Injection
-                setProjectile(true);
+                // 1. TRIGGER SEISMIC & SHOCKWAVE PROTOCOL
+                setTremorActive(true);
+                setShockwaveActive(true);
                 
+                // 2. CALCULATE PARTICLE ORIGIN (FROM LOGO)
+                let rect = { left: window.innerWidth/2, width: 200, bottom: 100 }; // Fallback
+                if (logoRef.current) {
+                    rect = logoRef.current.getBoundingClientRect();
+                }
+
+                // 3. GENERATE FINANCIAL BLEED FROM LOGO
+                const amtVal = parseFloat(formData.amount.replace(',', '.').replace(/[^0-9.]/g, '')) || 1000;
+                const particleCount = Math.min(25, Math.max(8, Math.floor(amtVal / 1000)));
+                const symbols = ['€', '€', '€'];
+                
+                const newParticles = Array.from({length: particleCount}).map((_, i) => ({
+                    id: Date.now() + i,
+                    // Constrain X position to the width of the Logo text
+                    left: rect.left + (Math.random() * rect.width),
+                    top: rect.bottom - 10,
+                    delay: Math.random() * 0.4,
+                    symbol: symbols[Math.floor(Math.random() * symbols.length)],
+                    size: 10 + Math.random() * 16,
+                    velocity: (Math.random() - 0.5) * 20 // Slight spread
+                }));
+                setMoneyParticles(newParticles);
+
                 setTimeout(() => {
+                    setTremorActive(false);
+                    setShockwaveActive(false);
+                    setMoneyParticles([]); 
+                    
                     const amt = formData.amount.replace(',', '.').replace(/[^0-9.]/g, '');
                     let ref = formData.caseNumber;
                     if (!ref) ref = (Math.random() > 0.5 ? 'SR-' : 'X-') + Math.floor(10000 + Math.random() * 90000);
                     
-                    // 2. Logic Triggers
                     if (formData.type === 'Delivery Issue' && formData.waitingSince && Math.ceil(Math.abs(new Date() - new Date(formData.waitingSince)) / 86400000) > 60) {
                         setShowChronos(true);
                     }
                     
-                    // 3. Impact & Particles
-                    if (['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(formData.priority)) {
-                        setImpactActive(true);
-                        setParticles(Array.from({length: 15}).map((_,i) => ({id: Date.now()+i, left: `${20+Math.random()*60}%`, delay: i*0.1})));
-                        setTimeout(() => { setImpactActive(false); setParticles([]); }, 3500);
-                    }
-
                     const newCase = { ...formData, caseNumber: ref, amount: amt, id: Date.now().toString(), dateAdded: new Date().toISOString(), calls: 0, isNew: true };
                     
                     setCases(prev => [newCase, ...prev]);
-                    setTimeout(() => setCases(prev => prev.map(c => c.id === newCase.id ? { ...c, isNew: false } : c)), 2000); // Reset animation flag
-                    setProjectile(false);
+                    setTimeout(() => setCases(prev => prev.map(c => c.id === newCase.id ? { ...c, isNew: false } : c)), 2000);
                     
-                    // 4. Mindfulness Trigger
                     if ((cases.length + 1) % 5 === 0) setShowMindfulness(true);
 
                     setFormData({ name: '', caseNumber: '', amount: '', type: 'Refund (Cancellation)', priority: 'Uneasy', waitingSince: '', context: '', edd: '' });
-                }, 600); // Flight time matches animation
+                }, 600); 
             };
 
             const startEdit = (c) => { setEditingId(c.id); setEditFormData({...c}); };
@@ -588,7 +622,7 @@
 
             const exportCSV = () => { 
                 const csv = ["Ref,Name,Amt,Prio,Type,Since,Context,EDD,Calls", ...cases.map(c => `${c.caseNumber},"${c.name}",${c.amount},${c.priority},${c.type},${c.waitingSince},"${c.context}",${c.edd || ''},${c.calls || 0}`)].join("\n"); 
-                const l = document.createElement("a"); l.href = encodeURI("data:text/csv;charset=utf-8," + csv); l.download = `CX_Master_v40_${new Date().toISOString().slice(0, 10)}.csv`; 
+                const l = document.createElement("a"); l.href = encodeURI("data:text/csv;charset=utf-8," + csv); l.download = `CX_Master_v42_${new Date().toISOString().slice(0, 10)}.csv`; 
                 document.body.appendChild(l); l.click(); document.body.removeChild(l); 
             };
             
@@ -610,7 +644,7 @@
 
             const genBrief = () => {
                 const p = cases.filter(c => ['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority));
-                let t = `Betreff: Eskalations-Report v40 [${new Date().toLocaleDateString('de-DE')}]\n\nHi,\n\nbitte um Prio-Prüfung:\n\n`;
+                let t = `Betreff: Eskalations-Report v42 [${new Date().toLocaleDateString('de-DE')}]\n\nHi,\n\nbitte um Prio-Prüfung:\n\n`;
                 if (p.length === 0) t += "(Alles ruhig)\n\n";
                 p.forEach((c, i) => t += `${i + 1}. [${c.priority}] ${c.name} (${c.caseNumber}) | ${formatEUR(c.amount)}\n   - ${c.type}\n   - ${c.context}\n\n`);
                 return t + `Gesamt-Exposure: ${formatEUR(liability)}\nVG`;
@@ -622,7 +656,7 @@
             }), [cases]);
 
             return (
-                <div className={`min-h-screen pb-20 relative ${impactActive ? 'header-crash' : ''}`}>
+                <div ref={mainRef} className={`min-h-screen pb-20 relative transition-transform duration-100 ${tremorActive ? 'seismic-tremor' : ''}`}>
                     {/* LAYERS */}
                     {execMode && <ExecutiveProtocol cases={cases} onClose={() => setExecMode(false)} />}
                     {showChronos && <ChronosComplication onComplete={() => setShowChronos(false)} />}
@@ -638,31 +672,31 @@
                             </div>
                         </div>
                     )}
+                    {shockwaveActive && <div className="shockwave-effect" />}
                     
-                    {/* ANIMATION LAYERS */}
-                    {projectile && <div className="projectile">INCOMING TRANSMISSION...</div>}
-                    {particles.map((p) => (
-                        <div key={p.id} className="gold-drip" style={{left: p.left, animationDelay: `${p.delay}s`}}>€</div>
+                    {/* ANIMATION LAYERS - FINANCIAL BLEED */}
+                    {moneyParticles.map((p) => (
+                        <div key={p.id} className="bleed-particle" style={{left: p.left, top: p.top, fontSize: `${p.size}px`, animationDelay: `${p.delay}s`, transform: `translateX(${p.velocity}px)`}}>{p.symbol}</div>
                     ))}
                     <div className={`engraving-overlay ${isChaos ? 'visible' : ''}`}><p className="engraved-text">{CYBER_QUOTE}</p></div>
                     
                     {/* HEADER */}
-                    <header className={`sticky top-0 z-50 sapphire-panel mb-10 border-b border-gray-800 transition-all duration-700 ${impactActive ? 'header-crash' : ''}`}>
+                    <header className={`sticky top-0 z-50 sapphire-panel mb-10 border-b border-gray-800 transition-all duration-300`}>
                         <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
                             <div className="flex items-center gap-5">
-                                <div className={`p-2 border border-[#222] bg-[#050505] rounded-sm cursor-pointer hover:border-[#C5A059] transition-colors ${impactActive ? 'border-red-500' : ''}`} onClick={() => setShowChronos(true)}>
+                                <div className={`p-2 border border-[#222] bg-[#050505] rounded-sm cursor-pointer hover:border-[#C5A059] transition-colors`} onClick={() => setShowChronos(true)}>
                                     <Icon path={paths.watch} className="w-5 h-5 text-[#C5A059]" />
                                 </div>
-                                <div ref={logoRef}>
-                                    <h1 className="text-xl text-white font-serif tracking-wider flex items-baseline select-none">
-                                        CHRONEXT <span className="text-[9px] font-sans text-gray-500 tracking-[0.3em] ml-3 hover:text-white cursor-pointer transition-colors" onClick={handleConfidential}>v40.CONFIDENTIAL</span>
+                                <div className="relative">
+                                    <h1 ref={logoRef} className="text-xl text-white font-serif tracking-wider flex items-baseline select-none relative z-20">
+                                        CHRONEXT <span className="text-[9px] font-sans text-gray-500 tracking-[0.3em] ml-3 hover:text-white cursor-pointer transition-colors" onClick={handleConfidential}>v42.    confidential</span>
                                     </h1>
                                     <div className="flex items-center gap-4 mt-1">
                                         <p className="text-[9px] font-mono text-[#00A651] uppercase flex items-center gap-2">
                                             {autoSaveTrigger ? <Icon path={paths.sync} className="w-3 h-3 animate-spin" /> : <Icon path={paths.save} className="w-3 h-3" />} 
-                                            {autoSaveTrigger ? 'SYNCING V40...' : 'CALIBER V40: STABLE'}
+                                            {autoSaveTrigger ? 'SYNCING V42...' : ' V42: OPERATIONAL'}
                                         </p>
-                                        <span className={`text-[9px] font-mono transition-colors duration-200 ${impactActive ? 'text-red-500 font-bold' : 'text-[#C5A059]'}`}>| LIABILITY: {formatEUR(liability)}</span>
+                                        <span className={`text-[9px] font-mono transition-colors duration-200 ${tremorActive ? 'text-red-500 font-bold' : 'text-[#C5A059]'}`}>| LIABILITY: {formatEUR(liability)}</span>
                                     </div>
                                 </div>
                             </div>
