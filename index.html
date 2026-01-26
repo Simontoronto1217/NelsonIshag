@@ -3,12 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHRONEXT | Escalation Cockpit v.Final.Master</title>
+    <title>CHRONEXT | Escalation Cockpit v.Final.Omnia</title>
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500;700&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+
     <style>
         :root {
             --cx-green: #00A651;
@@ -19,6 +21,7 @@
             --cx-rubin: #e0115f;
             --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
             --ease-impact: cubic-bezier(0.36, 0.07, 0.19, 0.97);
+            --ease-ballistic: cubic-bezier(0.5, 0, 0.75, 0);
         }
         
         body { 
@@ -30,7 +33,7 @@
             background-image: radial-gradient(circle at 50% 0%, #151515 0%, #030303 80%);
         }
 
-        /* Haute Horlogerie Aesthetics */
+        /* --- SECTION: UI COMPONENTS --- */
         .sapphire-panel { 
             background: var(--cx-glass); 
             backdrop-filter: blur(24px); 
@@ -38,103 +41,55 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
             transition: all 0.5s var(--ease-luxury); 
         }
-        .sapphire-panel:hover { border-color: rgba(197, 160, 89, 0.4); box-shadow: 0 15px 45px rgba(0,0,0,0.8); }
+        .sapphire-panel:hover { border-color: rgba(197, 160, 89, 0.4); }
 
-        /* Incident Cards */
         .incident-card { border-left: 2px solid transparent; transition: all 0.4s var(--ease-luxury); position: relative; }
         .incident-card:hover { border-left-color: var(--cx-gold); background: linear-gradient(90deg, rgba(197,160,89,0.05), transparent); transform: translateX(6px); }
         .incident-card.toxic { border-left-color: var(--cx-rubin) !important; background: linear-gradient(90deg, rgba(224,17,95,0.08), transparent); }
 
-        /* Executive Overlay */
-        .executive-overlay { position: fixed; inset: 0; z-index: 5000; background: #030303; display: flex; opacity: 0; pointer-events: none; transition: opacity 0.8s var(--ease-luxury); }
-        .executive-overlay.active { opacity: 1; pointer-events: auto; }
-        .exec-sidebar { width: 400px; height: 100vh; background: var(--cx-glass-solid); border-right: 1px solid rgba(197, 160, 89, 0.15); display: flex; flex-direction: column; box-shadow: 20px 0 60px rgba(0,0,0,0.8); }
-        .exec-stage { flex: 1; height: 100vh; overflow-y: scroll; scroll-behavior: smooth; background: radial-gradient(ellipse at center top, #111 0%, #000 100%); }
+        /* --- SECTION: ANIMATIONS --- */
+        .projectile {
+            position: fixed; left: 50%; bottom: -100px; width: 320px; padding: 1rem;
+            background: #fff; color: #000; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: bold;
+            border: 2px solid var(--cx-gold); box-shadow: 0 0 50px var(--cx-gold);
+            z-index: 9999; transform: translateX(-50%);
+            animation: shoot-up 0.7s var(--ease-ballistic) forwards; pointer-events: none; text-align: center;
+        }
+        @keyframes shoot-up { 0% { bottom: -100px; opacity: 1; } 100% { bottom: 110vh; opacity: 0; } }
 
-        /* Tourbillon Component */
-        .tourbillon-wrap { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); opacity: 0.15; pointer-events: none; }
-        .tourbillon-inner { animation: spin 25s linear infinite; }
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-        /* Complication Dial */
-        .chronos-overlay { position: fixed; inset: 0; z-index: 20000; background: rgba(0,0,0,0.98); display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
-        .dial-wrap { width: 340px; height: 340px; border-radius: 50%; position: relative; box-shadow: 0 0 100px rgba(0,0,0,1), 0 0 0 2px rgba(197, 160, 89, 0.1); background: #080808; overflow: hidden; }
-        .dial-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s ease; }
-        .dial-img.active { opacity: 0.9; }
-        .dial-hand { position: absolute; bottom: 50%; left: 50%; width: 4px; height: 130px; margin-left: -2px; background: linear-gradient(180deg, #fff 0%, var(--cx-gold) 100%); transform-origin: bottom center; z-index: 10; }
-        .dial-center { position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; margin: -7px; background: radial-gradient(circle, #fff 0%, var(--cx-gold) 60%); border-radius: 50%; z-index: 20; box-shadow: 0 0 10px var(--cx-gold); }
-
-        /* High-End Shock Animation (AP/Jacob&Co Style) */
         .viewport-impact { animation: mechanical-shock 0.7s var(--ease-impact) both; }
         @keyframes mechanical-shock { 
-            0% { transform: scale(1) translate(0,0); filter: brightness(1) contrast(1); }
-            5% { transform: scale(0.98) translate(-15px, 8px); filter: brightness(1.8) contrast(1.2); }
-            15% { transform: scale(1.05) translate(15px, -8px); filter: brightness(0.6) contrast(1.5); }
-            30% { transform: scale(1.02) translate(-5px, 2px); }
-            100% { transform: scale(1) translate(0,0); filter: brightness(1) contrast(1); }
+            0% { transform: scale(1); filter: brightness(1); }
+            5% { transform: scale(0.98) translate(-10px, 5px); filter: brightness(1.5); }
+            15% { transform: scale(1.02) translate(10px, -5px); filter: brightness(0.8); }
+            100% { transform: scale(1); filter: brightness(1); }
         }
 
         .gold-drip { 
-            position: fixed; 
-            z-index: 10000; 
-            color: #FFD700; 
-            font-family: 'Cinzel', serif; 
-            font-weight: 700; 
-            pointer-events: none; 
-            text-shadow: 0 0 20px rgba(197,160,89,1), 0 0 5px #fff; 
+            position: fixed; z-index: 10000; color: #FFD700; font-family: 'Cinzel', serif; font-weight: 700; 
+            pointer-events: none; text-shadow: 0 0 20px rgba(197,160,89,1); 
             animation: heavy-bleed 3.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; 
         }
         @keyframes heavy-bleed { 
-            0% { transform: translateY(0) scale(2.5) rotate(0deg); opacity: 1; filter: blur(0px); }
-            15% { transform: translateY(20px) scale(2) rotate(15deg); opacity: 1; }
-            100% { transform: translateY(800px) scale(0.5) rotate(540deg); opacity: 0; filter: blur(4px); } 
+            0% { transform: translateY(0) scale(2.5); opacity: 1; }
+            100% { transform: translateY(800px) scale(0.5) rotate(540deg); opacity: 0; } 
         }
 
-        /* Manifestation of Chaos */
-        .engraving-overlay { 
-            position: fixed; 
-            inset: 0; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            z-index: 100000; 
-            background: radial-gradient(circle, rgba(10,10,10,0.99) 0%, rgba(0,0,0,1) 100%); 
-            opacity: 0; 
-            pointer-events: none; 
-            transition: opacity 2s cubic-bezier(0.4, 0, 0.2, 1); 
-        }
+        /* --- SECTION: OVERLAYS --- */
+        .executive-overlay { position: fixed; inset: 0; z-index: 5000; background: #030303; display: flex; opacity: 0; pointer-events: none; transition: opacity 0.8s var(--ease-luxury); }
+        .executive-overlay.active { opacity: 1; pointer-events: auto; }
+        .exec-sidebar { width: 400px; height: 100vh; background: var(--cx-glass-solid); border-right: 1px solid rgba(197, 160, 89, 0.15); display: flex; flex-direction: column; }
+        .exec-stage { flex: 1; height: 100vh; overflow-y: scroll; scroll-behavior: smooth; background: radial-gradient(ellipse at center top, #111 0%, #000 100%); }
+
+        .story-card { opacity: 0.2; transform: scale(0.9); transition: all 0.6s ease; margin-bottom: 40vh; padding: 4rem; border-left: 1px solid rgba(255,255,255,0.05); }
+        .story-card.focus { opacity: 1; transform: scale(1); border-left-color: var(--cx-gold); }
+
+        .engraving-overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 100000; background: radial-gradient(circle, rgba(10,10,10,0.99) 0%, rgba(0,0,0,1) 100%); opacity: 0; pointer-events: none; transition: opacity 2s; }
         .engraving-overlay.visible { opacity: 1; pointer-events: auto; }
-        
-        .engraved-text { 
-            font-family: 'Cinzel', serif; 
-            font-size: 1.5rem; 
-            color: transparent; 
-            background: linear-gradient(135deg, #bf953f 0%, #fff 50%, #bf953f 100%); 
-            -webkit-background-clip: text; 
-            text-align: center; 
-            max-width: 850px; 
-            padding: 5rem; 
-            border: 1px solid rgba(197,160,89,0.15); 
-            line-height: 2.2; 
-            letter-spacing: 0.3em;
-            text-transform: uppercase;
-            animation: engraving-glow 5s ease-in-out infinite;
-        }
-        @keyframes engraving-glow {
-            0%, 100% { text-shadow: 0 0 15px rgba(197,160,89,0.3); opacity: 0.8; }
-            50% { text-shadow: 0 0 45px rgba(197,160,89,0.6); opacity: 1; }
-        }
+        .engraved-text { font-family: 'Cinzel', serif; font-size: 1.5rem; color: transparent; background: linear-gradient(135deg, #bf953f 0%, #fff 50%, #bf953f 100%); -webkit-background-clip: text; text-align: center; max-width: 850px; letter-spacing: 0.3em; text-transform: uppercase; animation: engraving-glow 5s infinite; }
+        @keyframes engraving-glow { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; text-shadow: 0 0 30px rgba(197,160,89,0.5); } }
 
-        /* Typography */
-        .font-lux { font-family: 'Playfair Display', serif; }
-        .font-engrave { font-family: 'Cinzel', serif; }
-        .font-mono { font-family: 'JetBrains Mono', monospace; }
-
-        .kinetic-entry { animation: kinetic 1s var(--ease-luxury) both; }
-        @keyframes kinetic { from { opacity: 0; transform: translateY(60px) scale(0.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        
-        .physics-item { position: fixed; z-index: 9999; pointer-events: none; transition: none; }
-
+        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 3px; } 
         ::-webkit-scrollbar-track { background: #000; } 
         ::-webkit-scrollbar-thumb { background: #222; } 
@@ -143,10 +98,17 @@
 </head>
 <body>
     <div id="root"></div>
+
     <script type="text/babel">
         const { useState, useEffect, useMemo, useRef } = React;
 
-        // --- ICON SYSTEM ---
+        // --- CONSTANTS & UTILS ---
+        const DIALS = ['https://i.imgur.com/HgqXEpk.jpg', 'https://i.imgur.com/tQIl5G9.jpg', 'https://i.imgur.com/yrXRkTl.jpg', 'https://i.imgur.com/Mf2EQDV.jpg'];
+        const QUOTES = ["Präzision ist eine Haltung.", "Luxus duldet keine Kompromisse.", "Zeit ist der wahre Luxus.", "Exzellenz im Detail.", "Wir verkaufen Zeit."];
+        const CYBER_QUOTE = "That's why I need training in Cybersecurity cause I don't believe anything is safe, it's just a matter of time and who is trying to crack the system.";
+        const OSC_IMG = 'https://i.imgur.com/1CnUQSE.jpg';
+        const formatEUR = (v) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(v);
+
         const Icon = ({ path, className }) => (
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" className={className}>
                 <path d={path} />
@@ -157,31 +119,16 @@
             watch: "M12 2c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2zm0 18c4.41 0 8-3.59 8-8s-3.59-8-8-8-8 3.59-8 8 3.59 8 8 8zm-1-13h2v6l5.25 3.15-.75 1.23-6.5-3.88V7z",
             shield: "M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z",
             trash: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
-            edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+            edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z",
             phone: "M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z",
-            sync: "M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z",
-            download: "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
-            upload: "M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z",
-            lock: "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z",
-            copy: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"
+            sync: "M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8z",
+            copy: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
+            lock: "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z",
+            upload: "M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"
         };
 
-        // --- ASSETS ---
-        const DIALS = [
-            'https://i.imgur.com/HgqXEpk.jpg',
-            'https://i.imgur.com/tQIl5G9.jpg',
-            'https://i.imgur.com/yrXRkTl.jpg',
-            'https://i.imgur.com/Mf2EQDV.jpg'
-        ];
-        const QUOTES = ["Präzision ist eine Haltung.", "Luxus duldet keine Kompromisse.", "Zeit ist der wahre Luxus.", "Exzellenz im Detail.", "Wir verkaufen Zeit."];
-        const OSC_IMG = 'https://i.imgur.com/1CnUQSE.jpg';
-        const BINGO_LINK = 'https://mfbc.us/m/ahpwvtg';
-        const CYBER_QUOTE = "That's why I need training in Cybersecurity cause I don't believe anything is safe, it's just a matter of time and who is trying to crack the system. Therefore, that's my best take on Cybersecurity.";
-
-        const formatEUR = (v) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(v);
-
-        // --- UI COMPONENTS ---
-        const MagneticButton = ({ children, onClick, className, variant = 'primary', ...props }) => {
+        // --- SUB-COMPONENTS ---
+        const MagneticButton = ({ children, onClick, className, variant = 'primary' }) => {
             const btnRef = useRef(null);
             const handleMouseMove = (e) => {
                 const rect = btnRef.current.getBoundingClientRect();
@@ -189,33 +136,26 @@
                 const y = e.clientY - (rect.top + rect.height / 2);
                 btnRef.current.style.transform = `translate(${x*0.1}px, ${y*0.1}px)`;
             };
-            const handleMouseLeave = () => { btnRef.current.style.transform = `translate(0,0)`; };
-            const base = "relative transition-all duration-300 transform active:scale-95 flex items-center justify-center gap-2 uppercase tracking-widest text-[10px] font-bold select-none border rounded-sm";
+            const base = "relative transition-all duration-300 transform active:scale-95 flex items-center justify-center gap-2 uppercase tracking-widest text-[10px] font-bold border rounded-sm";
             const variants = {
                 primary: "bg-[#0a1a0f] text-[#00A651] border-[#00A651] hover:bg-[#00A651] hover:text-white",
                 gold: "bg-[#1a1205] text-[#C5A059] border-[#C5A059] hover:bg-[#C5A059] hover:text-black",
                 secondary: "bg-transparent text-gray-500 border-gray-800 hover:border-white hover:text-white",
                 icon: "w-8 h-8 rounded-full border-gray-800 text-gray-600 hover:text-[#C5A059] hover:border-[#C5A059]"
             };
-            return <button ref={btnRef} onClick={onClick} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} className={`${base} ${variants[variant]} ${className}`} {...props}>{children}</button>;
+            return <button ref={btnRef} onClick={onClick} onMouseMove={handleMouseMove} onMouseLeave={() => btnRef.current.style.transform = 'translate(0,0)'} className={`${base} ${variants[variant]} ${className}`}>{children}</button>;
         };
 
         const ChronosComplication = ({ onComplete }) => {
             const [rotation, setRotation] = useState(0);
-            const [dialIdx, setDialIdx] = useState(0);
-            const [quote, setQuote] = useState(QUOTES[0]);
-            const target = useRef(0), current = useRef(0), vel = useRef(0), dragging = useRef(false), lastAngle = useRef(0), center = useRef(null);
+            const target = useRef(0), current = useRef(0), dragging = useRef(false), lastAngle = useRef(0), center = useRef(null);
             
             useEffect(() => {
                 let frame;
                 const loop = () => {
-                    const diff = target.current - current.current;
-                    vel.current = (vel.current + diff * 0.05) * 0.85;
-                    current.current += vel.current;
+                    current.current += (target.current - current.current) * 0.1;
                     setRotation(current.current);
-                    setDialIdx(Math.floor(Math.abs(current.current) / 90) % DIALS.length);
-                    setQuote(QUOTES[Math.floor(Math.abs(current.current) / 72) % QUOTES.length]);
-                    if (Math.abs(current.current) >= 360 && Math.abs(diff) < 1 && !dragging.current) { onComplete(); return; }
+                    if (Math.abs(current.current) >= 360 && !dragging.current) onComplete();
                     frame = requestAnimationFrame(loop);
                 };
                 frame = requestAnimationFrame(loop);
@@ -223,39 +163,22 @@
             }, [onComplete]);
 
             const getAngle = (e) => {
-                if (!center.current) return 0;
                 const rect = center.current.getBoundingClientRect();
-                return Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2)) * (180 / Math.PI) + 90;
+                return Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2)) * (180 / Math.PI);
             };
-
-            const handleDown = (e) => { e.preventDefault(); dragging.current = true; lastAngle.current = getAngle(e); };
-            const handleMove = (e) => {
-                if (!dragging.current) return;
-                const a = getAngle(e);
-                let d = a - lastAngle.current;
-                if (d < -180) d += 360; if (d > 180) d -= 360;
-                target.current += d;
-                lastAngle.current = a;
-            };
-
-            useEffect(() => {
-                window.addEventListener('mousemove', handleMove);
-                window.addEventListener('mouseup', () => dragging.current = false);
-                return () => window.removeEventListener('mousemove', handleMove);
-            }, []);
 
             return (
-                <div className="chronos-overlay">
-                    <div className="font-mono text-[9px] text-[#C5A059] tracking-[.3em] uppercase mb-10 opacity-50">Calibration Protocol</div>
-                    <div className="dial-wrap" ref={center} onMouseDown={handleDown} style={{cursor: dragging.current ? 'grabbing' : 'grab'}}>
-                        {DIALS.map((src, i) => (
-                            <img key={i} src={src} className={`dial-img ${i === dialIdx ? 'active' : ''}`} alt="" />
-                        ))}
-                        <div className="dial-hand" style={{transform: `rotate(${rotation}deg)`}} />
-                        <div className="dial-center" />
+                <div className="fixed inset-0 z-[20000] bg-black/98 flex flex-col items-center justify-center backdrop-blur-xl">
+                    <div className="text-[#C5A059] font-mono text-[9px] tracking-[.3em] uppercase mb-10">Manual Synchronization Required</div>
+                    <div ref={center} className="w-80 h-80 rounded-full border border-white/5 relative bg-[#080808] cursor-grab active:cursor-grabbing" 
+                         onMouseDown={(e) => { dragging.current = true; lastAngle.current = getAngle(e); }}
+                         onMouseMove={(e) => { if(dragging.current) { const a = getAngle(e); target.current += (a - lastAngle.current); lastAngle.current = a; } }}
+                         onMouseUp={() => dragging.current = false}>
+                        <div className="absolute inset-0 opacity-20" style={{backgroundImage: `url(${DIALS[0]})`, backgroundSize: 'cover'}} />
+                        <div className="absolute bottom-1/2 left-1/2 w-1 h-32 bg-gradient-to-t from-white to-transparent origin-bottom" style={{transform: `rotate(${rotation}deg)`}} />
+                        <div className="absolute top-1/2 left-1/2 w-3 h-3 bg-white rounded-full -translate-x-1/2 -translate-y-1/2 shadow-[0_0_15px_#fff]" />
                     </div>
-                    <p className="font-lux italic text-2xl text-white mt-12 text-center max-w-sm">"{quote}"</p>
-                    <p className="font-mono text-[8px] text-gray-600 mt-6 tracking-widest uppercase">Manual synchronization required (360°)</p>
+                    <p className="font-lux italic text-xl text-white mt-12">"Präzision ist eine Haltung."</p>
                 </div>
             );
         };
@@ -263,89 +186,45 @@
         const ExecutiveProtocol = ({ cases, onClose }) => {
             const stageRef = useRef(null);
             const [activeId, setActiveId] = useState(null);
-            const [rotation, setRotation] = useState(0);
-            
             const total = useMemo(() => cases.reduce((s, c) => s + (parseFloat(c.amount) || 0), 0), [cases]);
-            const critCount = cases.filter(c => ['Legal Threat', 'Legal Action Initiated', 'Trustpilot Risk'].includes(c.priority)).length;
-
-            const sortedExec = useMemo(() => [...cases].sort((a, b) => {
-                const rank = p => p.includes('Legal') ? 10 : p.includes('Trustpilot') ? 5 : 1;
-                return (rank(b.priority) * 100000 + parseFloat(b.amount || 0)) - (rank(a.priority) * 100000 + parseFloat(a.amount || 0));
-            }), [cases]);
 
             const handleScroll = () => {
-                if (!stageRef.current) return;
-                const st = stageRef.current.scrollTop;
-                setRotation(st * 0.12); 
-
                 const cards = stageRef.current.querySelectorAll('.story-card');
-                let closest = null, minDist = Infinity;
                 cards.forEach(c => {
                     const r = c.getBoundingClientRect();
-                    const dist = Math.abs(r.top + r.height / 2 - window.innerHeight / 2);
-                    if (r.top < window.innerHeight * 0.7 && r.bottom > window.innerHeight * 0.3) {
+                    if (r.top < window.innerHeight / 2 && r.bottom > window.innerHeight / 2) {
                         c.classList.add('focus');
-                        if (dist < minDist) { minDist = dist; closest = c; }
+                        setActiveId(c.getAttribute('data-id'));
                     } else c.classList.remove('focus');
                 });
-                if (closest) setActiveId(closest.getAttribute('data-id'));
             };
 
             return (
                 <div className="executive-overlay active">
-                    <div className="exec-sidebar">
-                        <div className="p-8 border-b border-white/5">
-                            <span className="text-[#C5A059] font-mono text-[9px] tracking-[.3em] uppercase">Strategic Ledger</span>
-                            <h1 className="text-white font-lux text-2xl italic mt-2">Executive Protocol</h1>
-                        </div>
-                        <div className="relative h-64 flex justify-center items-center py-8 overflow-hidden">
-                            <div className="tourbillon-wrap" style={{transform: `translateY(-50%) rotate(${rotation}deg)`}}>
-                                <svg width="220" height="220" viewBox="0 0 100 100">
-                                    <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-[#C5A059] opacity-30" />
-                                    <g className="tourbillon-inner">
-                                        <path d="M50 5 L50 95 M5 50 L95 50" stroke="currentColor" strokeWidth="0.1" className="text-[#C5A059]" />
-                                        <circle cx="50" cy="50" r="12" fill="none" stroke="currentColor" strokeWidth="0.8" className="text-[#C5A059]" />
-                                    </g>
-                                </svg>
-                            </div>
-                            <img src={OSC_IMG} className="oscillator-img z-10" alt="Oscillator" />
-                        </div>
-                        <div className="grid grid-cols-2 gap-px bg-white/5">
-                            <div className="bg-[#080808] p-4 text-center"><div className="font-mono text-lg text-[#C5A059] font-bold">{cases.length}</div><div className="text-[7px] uppercase tracking-widest text-gray-500">Assets</div></div>
-                            <div className="bg-[#080808] p-4 text-center"><div className={`font-mono text-lg font-bold ${critCount > 0 ? 'text-red-500' : 'text-[#00A651]'}`}>{critCount}</div><div className="text-[7px] uppercase tracking-widest text-gray-500">Critical</div></div>
-                        </div>
-                        <div className="flex-grow overflow-y-auto space-y-2 p-4">
-                            {sortedExec.map(c => (
-                                <div key={c.id} className={`p-4 border-l-2 transition-all cursor-pointer ${activeId === c.id ? 'bg-white/5 border-[#C5A059]' : 'border-white/5 opacity-40'}`} onClick={() => stageRef.current.querySelector(`[data-id="${c.id}"]`).scrollIntoView({behavior:'smooth', block:'center'})}>
+                    <div className="exec-sidebar p-8">
+                        <span className="text-[#C5A059] font-mono text-[9px] tracking-[.3em] uppercase">Strategic Ledger</span>
+                        <h1 className="text-white font-serif text-2xl italic mt-2 mb-10">Executive Protocol</h1>
+                        <div className="flex-grow overflow-y-auto space-y-4">
+                            {cases.map(c => (
+                                <div key={c.id} className={`p-4 border-l-2 transition-all cursor-pointer ${activeId === c.id ? 'bg-white/5 border-[#C5A059]' : 'border-white/5 opacity-40'}`}>
                                     <div className="text-[8px] font-mono text-gray-500">{c.caseNumber}</div>
                                     <div className="text-white font-serif text-sm truncate">{c.name}</div>
-                                    <div className="text-[#C5A059] font-mono text-[10px] mt-1">{formatEUR(c.amount)}</div>
                                 </div>
                             ))}
                         </div>
-                        <div className="p-6 border-t border-white/10">
-                            <button onClick={onClose} className="w-full border border-[#C5A059] text-[#C5A059] py-3 text-[10px] font-mono tracking-widest hover:bg-[#C5A059] hover:text-black transition-all uppercase">Terminate Protocol</button>
-                        </div>
+                        <button onClick={onClose} className="w-full border border-[#C5A059] text-[#C5A059] py-3 text-[10px] mt-6 uppercase">Terminate</button>
                     </div>
                     <div className="exec-stage" ref={stageRef} onScroll={handleScroll}>
-                        <div className="min-h-screen flex flex-col items-center justify-center p-20 text-center">
-                            <span className="text-gray-600 font-mono text-[10px] tracking-[.5em] uppercase mb-4">Total Liability Exposure</span>
-                            <h2 className="text-white font-mono text-7xl text-[#C5A059] drop-shadow-2xl">{formatEUR(total)}</h2>
-                            <div className="mt-20 animate-bounce text-gray-800 text-[9px] uppercase tracking-[.4em]">Scroll to inspect calibration</div>
+                        <div className="h-screen flex flex-col items-center justify-center">
+                            <h2 className="text-[#C5A059] font-mono text-6xl">{formatEUR(total)}</h2>
+                            <p className="text-gray-500 font-mono text-[10px] uppercase tracking-[.5em] mt-4">Total Liability exposure</p>
                         </div>
-                        {sortedExec.map(c => (
-                            <div key={c.id} data-id={c.id} className={`story-card ${['Legal Threat', 'Legal Action Initiated', 'Trustpilot Risk'].includes(c.priority) ? 'crit' : ''}`}>
-                                <div className="text-[#C5A059] font-mono text-[10px] tracking-widest mb-4">{c.caseNumber} // {c.type}</div>
-                                <h3 className="text-white font-lux text-5xl mb-6">{c.name}</h3>
-                                <div className="text-3xl text-[#00A651] font-mono font-bold mb-10">{formatEUR(c.amount)}</div>
-                                <div className="border-l border-white/10 pl-8 font-serif italic text-xl text-gray-400 leading-relaxed mb-10">
-                                    "{c.context || 'Keine kontextuellen Informationen hinterlegt.'}"
-                                </div>
-                                <div className="flex gap-12 text-[10px] font-mono text-gray-600 border-t border-white/5 pt-8">
-                                    <div className="flex flex-col"><span className="text-gray-800 uppercase text-[8px] mb-1">Waiting since</span> {c.waitingSince || 'N/A'}</div>
-                                    {c.edd && <div className="flex flex-col text-[#00A651] font-bold"><span className="text-[#00A651]/30 uppercase text-[8px] mb-1">EDD Estimation</span> {c.edd}</div>}
-                                    <div className="flex flex-col"><span className="text-gray-800 uppercase text-[8px] mb-1">Interactions</span> {c.calls || 0} Calls</div>
-                                </div>
+                        {cases.map(c => (
+                            <div key={c.id} data-id={c.id} className="story-card max-w-2xl mx-auto">
+                                <div className="text-[#C5A059] font-mono text-[10px] mb-4">{c.caseNumber} // {c.type}</div>
+                                <h3 className="text-white font-serif text-5xl mb-6">{c.name}</h3>
+                                <div className="text-3xl text-[#00A651] font-mono font-bold mb-8">{formatEUR(c.amount)}</div>
+                                <p className="italic text-gray-400 text-xl leading-relaxed">"{c.context || 'Kein Kommentar.'}"</p>
                             </div>
                         ))}
                     </div>
@@ -353,230 +232,141 @@
             );
         };
 
+        // --- MAIN APP ---
         const EscalationCockpit = () => {
             const [cases, setCases] = useState(() => {
-                const stored = localStorage.getItem('cx_ledger_vfinal_ultra');
-                return stored ? JSON.parse(stored) : [];
+                const stored = localStorage.getItem('cx_data_v_omnia');
+                if (stored) return JSON.parse(stored);
+                // Migration
+                const legacy = localStorage.getItem('cx_data_v38') || localStorage.getItem('cx_ledger_vfinal_ultra');
+                return legacy ? JSON.parse(legacy) : [];
             });
 
             const [formData, setFormData] = useState({ name: '', caseNumber: '', amount: '', type: 'Refund (Cancellation)', priority: 'Uneasy', waitingSince: '', context: '', edd: '' });
             const [editingId, setEditingId] = useState(null);
-            const [editFormData, setEditFormData] = useState(null);
             const [execMode, setExecMode] = useState(false);
             const [showChronos, setShowChronos] = useState(false);
             const [isChaos, setIsChaos] = useState(false);
-            const [isDeconstructing, setIsDeconstructing] = useState(false);
-            const [showMindfulness, setShowMindfulness] = useState(false);
-            const [showSecret, setShowSecret] = useState(false);
-            const [secretCount, setSecretCount] = useState(0);
-            const [syncing, setSyncing] = useState(false);
             const [impactActive, setImpactActive] = useState(false);
+            const [projectile, setProjectile] = useState(false);
             const [particles, setParticles] = useState([]);
-            const fileInputRef = useRef(null);
+            const [secretCount, setSecretCount] = useState(0);
+            const [showMindfulness, setShowMindfulness] = useState(false);
 
-            useEffect(() => { localStorage.setItem('cx_ledger_vfinal_ultra', JSON.stringify(cases)); }, [cases]);
+            useEffect(() => { localStorage.setItem('cx_data_v_omnia', JSON.stringify(cases)); }, [cases]);
 
-            useEffect(() => {
-                DIALS.forEach(src => { const img = new Image(); img.src = src; });
-                const osc = new Image(); osc.src = OSC_IMG;
-            }, []);
-
-            // Konami Code Implementation
+            // Konami Code
             useEffect(() => {
                 const k = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a']; let i = 0;
                 const h = (e) => { if(e.key === k[i]) { i++; if(i === k.length) { setExecMode(!execMode); i = 0; } } else i = 0; };
                 window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
             }, [execMode]);
 
-            // Sequenced Chaos Trigger
+            // Chaos Engine
             useEffect(() => {
-                if (isChaos) {
-                    const timer = setTimeout(() => {
-                        setIsDeconstructing(true);
-                    }, 8000); // 8s to absorb the Cybersecurity warning
-                    return () => clearTimeout(timer);
-                }
-            }, [isChaos]);
-
-            const handleConfidentialClick = () => {
-                setSecretCount(prev => {
-                    const next = prev + 1;
-                    if (next === 5) { setShowSecret(true); } 
-                    else if (next === 10) { setIsChaos(true); }
-                    return next;
-                });
-            };
-
-            // Physics Engine (Metallische Entropie)
-            useEffect(() => {
-                if (!isDeconstructing) return;
-                const items = document.querySelectorAll('.sapphire-panel, header, main h2, main span');
-                const physicsState = Array.from(items).map(el => {
+                if (!isChaos) return;
+                const items = document.querySelectorAll('.sapphire-panel, header, main h2');
+                const state = Array.from(items).map(el => {
                     const r = el.getBoundingClientRect();
-                    el.style.position = 'fixed';
-                    el.style.left = `${r.left}px`;
-                    el.style.top = `${r.top}px`;
-                    el.style.width = `${r.width}px`;
-                    el.style.zIndex = '9999';
-                    el.style.pointerEvents = 'none';
-                    return { el, x: r.left, y: r.top, vx: (Math.random()-0.5)*12, vy: Math.random()*4, r: 0, vr: (Math.random()-0.5)*8 };
+                    el.style.position = 'fixed'; el.style.left = `${r.left}px`; el.style.top = `${r.top}px`; el.style.width = `${r.width}px`; el.style.zIndex = '9999';
+                    return { el, x: r.left, y: r.top, vx: (Math.random()-0.5)*15, vy: Math.random()*5, r: 0, vr: (Math.random()-0.5)*10 };
                 });
-
                 let frame;
                 const update = () => {
-                    physicsState.forEach(p => {
-                        p.vy += 0.45; // Metallische Schwere
-                        p.x += p.vx;
-                        p.y += p.vy;
-                        p.r += p.vr;
-                        if (p.y + p.el.offsetHeight > window.innerHeight) {
-                            p.y = window.innerHeight - p.el.offsetHeight;
-                            p.vy *= -0.15; // Zero bounce, heavy thud
-                            p.vx *= 0.4;
-                        }
+                    state.forEach(p => {
+                        p.vy += 0.5; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+                        if (p.y + p.el.offsetHeight > window.innerHeight) { p.y = window.innerHeight - p.el.offsetHeight; p.vy *= -0.3; }
                         p.el.style.transform = `translate(${p.x - parseFloat(p.el.style.left)}px, ${p.y - parseFloat(p.el.style.top)}px) rotate(${p.r}deg)`;
                     });
                     frame = requestAnimationFrame(update);
                 };
-                update();
-                return () => cancelAnimationFrame(frame);
-            }, [isDeconstructing]);
-
-            const liability = useMemo(() => cases.reduce((s, c) => s + (parseFloat(c.amount) || 0), 0), [cases]);
-            const sorted = useMemo(() => [...cases].sort((a,b) => {
-                const rank = p => p.includes('Legal') ? 10 : p.includes('Trustpilot') ? 5 : 1;
-                return rank(b.priority) - rank(a.priority);
-            }), [cases]);
+                update(); return () => cancelAnimationFrame(frame);
+            }, [isChaos]);
 
             const handleAdd = () => {
-                if (!formData.name || !formData.amount) return;
-                
-                // Primärer Schock-Impuls (Haute Horlogerie Impact)
+                if (!formData.name) return;
+                setProjectile(true);
                 setImpactActive(true);
                 
-                // Gold-Bleed (Heavier, More Majestic)
-                const newParticles = Array.from({ length: 12 }).map((_, i) => ({
-                    id: Date.now() + i,
-                    left: 20 + Math.random() * 25 + '%', // originating from logo
-                    text: '€',
-                    delay: 0.3 + (i * 0.25)
-                }));
-                setParticles(newParticles);
-                
-                setSyncing(true);
                 setTimeout(() => {
                     const id = Date.now().toString();
-                    setCases([{ ...formData, id, calls: 0, dateAdded: new Date().toISOString() }, ...cases]);
+                    const newCase = { ...formData, id, calls: 0, dateAdded: new Date().toISOString() };
+                    setCases([newCase, ...cases]);
+                    
                     if (formData.type === 'Delivery Issue') setShowChronos(true);
                     if ((cases.length + 1) % 5 === 0) setShowMindfulness(true);
+                    
                     setFormData({ name: '', caseNumber: '', amount: '', type: 'Refund (Cancellation)', priority: 'Uneasy', waitingSince: '', context: '', edd: '' });
-                    setSyncing(false);
+                    setProjectile(false);
                     setImpactActive(false);
-                    setTimeout(() => setParticles([]), 4000);
-                }, 2200); // Decelerated for prestige
-            };
-
-            const addCall = (id) => {
-                setCases(cases.map(c => c.id === id ? { ...c, calls: (c.calls || 0) + 1 } : c));
-                if (Math.random() < 0.33) window.open(BINGO_LINK, '_blank');
-            };
-
-            const handleDelete = (id) => {
-                if (confirm('Soll diese Komplikation endgültig aus dem Werk getilgt werden?')) {
-                    setCases(prev => prev.filter(c => c.id !== id));
-                }
+                }, 700);
             };
 
             const genBrief = () => {
                 const high = cases.filter(c => ['Legal Threat', 'Legal Action Initiated', 'Trustpilot Risk'].includes(c.priority));
-                let t = `Betreff: Strategisches Audit - Eskalations-Report [${new Date().toLocaleDateString('de-DE')}]\n\nStatus-Prüfung erforderlich:\n\n`;
-                high.forEach((c, i) => {
-                    t += `${i+1}. [${c.priority}] ${c.name} (${c.caseNumber})\n   Exposure: ${formatEUR(c.amount)} | Typ: ${c.type}\n   Kontext: ${c.context || 'Kein Kommentar hinterlegt'}\n\n`;
-                });
-                return t + `Aggregierte Haftung im Ledger: ${formatEUR(liability)}\n\nBeste Grüße,\nCustomer Relations Strategy`;
+                let t = `Betreff: Strategisches Audit [${new Date().toLocaleDateString()}]\n\n`;
+                high.forEach(c => t += `• [${c.priority}] ${c.name} | ${formatEUR(c.amount)}\n`);
+                return t + `\nLiability: ${formatEUR(cases.reduce((s,c)=>s+parseFloat(c.amount||0),0))}`;
             };
 
             return (
                 <div className={`min-h-screen relative ${impactActive ? 'viewport-impact' : ''}`}>
                     {execMode && <ExecutiveProtocol cases={cases} onClose={() => setExecMode(false)} />}
                     {showChronos && <ChronosComplication onComplete={() => setShowChronos(false)} />}
+                    {projectile && <div className="projectile">INCOMING TRANSMISSION...</div>}
 
-                    {/* GOLD BLEED (HAUTE HORLOGERIE STYLE) */}
-                    {particles.map(p => (
-                        <div key={p.id} className="gold-drip" style={{ left: p.left, animationDelay: `${p.delay}s` }}>{p.text}</div>
-                    ))}
-
-                    <header className="sticky top-0 z-50 sapphire-panel border-b border-white/5 mb-10 transition-all duration-1000">
-                        <div className="max-w-7xl mx-auto px-8 py-5 flex justify-between items-center">
+                    <header className="sticky top-0 z-50 sapphire-panel border-b border-white/5 mb-10 px-8 py-5">
+                        <div className="max-w-7xl mx-auto flex justify-between items-center">
                             <div className="flex items-center gap-6">
-                                <div className={`p-3 border border-white/10 rounded-sm bg-[#050505] shadow-inner cursor-pointer hover:border-[#C5A059] transition-all duration-700 ${impactActive ? 'text-red-500 border-red-500 scale-125 rotate-3' : ''}`} onClick={() => setSecretCount(s=>s+1)}>
+                                <div className="p-3 border border-white/10 rounded-sm bg-black" onClick={() => setSecretCount(s => {if(s+1 === 10) setIsChaos(true); return s+1;})}>
                                     <Icon path={paths.watch} className="w-6 h-6 text-[#C5A059]" />
                                 </div>
                                 <div>
-                                    <h1 className={`text-xl text-white font-serif tracking-[.2em] uppercase flex items-baseline transition-all duration-700 ${impactActive ? 'text-red-500 -translate-y-1' : ''}`}>
-                                        CHRONEXT 
-                                        <span className="text-[10px] font-mono text-gray-500 ml-4 tracking-[0.4em] hover:text-white cursor-pointer select-none" onClick={handleConfidentialClick}>Confidential</span>
+                                    <h1 className="text-xl text-white font-serif tracking-widest uppercase flex items-baseline">
+                                        CHRONEXT <span className="text-[9px] font-mono text-gray-500 ml-4">v.Final.Omnia</span>
                                     </h1>
-                                    <div className="flex gap-6 text-[9px] font-mono mt-1 uppercase">
-                                        <span className="text-[#00A651] flex items-center gap-1">
-                                            {syncing ? <Icon path={paths.sync} className="w-3 h-3 animate-spin" /> : <div className="w-1.5 h-1.5 bg-[#00A651] rounded-full animate-pulse" />}
-                                            {syncing ? 'Analyzing Friction...' : 'Local Encryption: active'}
-                                        </span>
-                                        <span className={`text-[#C5A059] transition-all ${liability > 200000 ? 'text-[#e0115f] font-bold' : ''}`}>| Liability: {formatEUR(liability)}</span>
-                                    </div>
+                                    <div className="text-[9px] font-mono text-[#00A651] uppercase mt-1">Caliber Stable // Local Encryption Active</div>
                                 </div>
                             </div>
+                            <div className="text-[#C5A059] font-mono text-sm">{formatEUR(cases.reduce((s,c)=>s+parseFloat(c.amount||0),0))}</div>
                         </div>
                     </header>
 
                     <main className="max-w-7xl mx-auto px-8 grid grid-cols-1 lg:grid-cols-3 gap-12 pb-20">
                         <div className="lg:col-span-2 space-y-12">
-                            <section className="sapphire-panel p-8 relative">
-                                <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none"><Icon path={paths.watch} className="w-48 h-48 text-white" /></div>
-                                <div className="flex items-center gap-3 mb-8 border-b border-white/5 pb-3">
-                                    <span className="w-1 h-4 bg-[#C5A059]" />
-                                    <h2 className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#C5A059]">Register New Complication</h2>
-                                </div>
+                            <section className="sapphire-panel p-8">
+                                <h2 className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#C5A059] mb-8 border-b border-white/5 pb-3">Register New Complication</h2>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                                    <div className="flex flex-col gap-1.5"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Klient</label><input className="bg-black border border-white/10 p-2.5 text-sm text-white font-serif italic outline-none" placeholder="Name" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} /></div>
-                                    <div className="flex flex-col gap-1.5"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Referenz ID</label><input className="bg-black border border-white/10 p-2.5 text-sm text-white font-mono outline-none" placeholder="Auto" value={formData.caseNumber} onChange={e => setFormData({...formData, caseNumber: e.target.value})} /></div>
-                                    <div className="flex flex-col gap-1.5"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Betrag</label><input type="number" className="bg-black border border-white/10 p-2.5 text-sm text-[#00A651] font-mono outline-none" placeholder="0.00" value={formData.amount} onChange={e => setFormData({...formData, amount: e.target.value})} /></div>
-                                    <div className="flex flex-col gap-1.5"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Priorität</label><select className="bg-black border border-white/10 p-2.5 text-sm text-white outline-none" value={formData.priority} onChange={e => setFormData({...formData, priority: e.target.value})}><option>Uneasy</option><option>Pressing</option><option>Trustpilot Risk</option><option>Legal Threat</option><option>Legal Action Initiated</option></select></div>
-                                    <div className="flex flex-col gap-1.5"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Kategorie</label><select className="bg-black border border-white/10 p-2.5 text-sm text-white outline-none" value={formData.type} onChange={e => setFormData({...formData, type: e.target.value})}><option>Refund (Cancellation)</option><option>Payout (Sale)</option><option>Delivery Issue</option><option>Service Delay</option><option>Other</option></select></div>
-                                    <div className="flex flex-col gap-1.5"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Seit</label><input type="date" className="bg-black border border-white/10 p-2.5 text-sm text-white font-mono outline-none" value={formData.waitingSince} onChange={e => setFormData({...formData, waitingSince: e.target.value})} /></div>
-                                    {formData.type === 'Delivery Issue' && (
-                                        <div className="flex flex-col gap-1.5 animate-pulse"><label className="text-[9px] uppercase text-[#00A651] tracking-widest font-bold">EDD (Hätte/Sollte)</label><input type="date" className="bg-black border border-[#00A651]/40 p-2.5 text-sm text-[#00A651] font-mono outline-none" value={formData.edd} onChange={e => setFormData({...formData, edd: e.target.value})} /></div>
-                                    )}
-                                    <div className={`flex flex-col gap-1.5 ${formData.type === 'Delivery Issue' ? 'col-span-1' : 'col-span-2'}`}><label className="text-[9px] uppercase text-gray-500 tracking-widest">Strategischer Kontext</label><input className="bg-black border border-white/10 p-2.5 text-sm text-white font-serif italic outline-none" placeholder="..." value={formData.context} onChange={e => setFormData({...formData, context: e.target.value})} /></div>
+                                    <input className="bg-black border border-white/10 p-2.5 text-sm text-white italic outline-none" placeholder="Name" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
+                                    <input className="bg-black border border-white/10 p-2.5 text-sm text-white font-mono outline-none" placeholder="Case ID" value={formData.caseNumber} onChange={e => setFormData({...formData, caseNumber: e.target.value})} />
+                                    <input className="bg-black border border-white/10 p-2.5 text-sm text-[#00A651] font-mono outline-none" placeholder="Amount" type="number" value={formData.amount} onChange={e => setFormData({...formData, amount: e.target.value})} />
+                                    <select className="bg-black border border-white/10 p-2.5 text-sm text-white outline-none" value={formData.priority} onChange={e => setFormData({...formData, priority: e.target.value})}>
+                                        <option>Uneasy</option><option>Pressing</option><option>Trustpilot Risk</option><option>Legal Threat</option><option>Legal Action Initiated</option>
+                                    </select>
                                 </div>
-                                <div className="flex justify-end mt-10">
+                                <div className="mt-8 flex justify-end">
                                     <MagneticButton variant="gold" className="px-10 py-3" onClick={handleAdd}>Incident Registrieren</MagneticButton>
                                 </div>
                             </section>
 
                             <div className="space-y-6">
-                                {sorted.map((c, i) => (
-                                    <div key={c.id} className={`incident-card sapphire-panel p-6 kinetic-entry ${c.priority.includes('Legal') ? 'toxic' : ''}`} style={{animationDelay: `${i*50}ms`}}>
+                                {cases.map(c => (
+                                    <div key={c.id} className={`incident-card sapphire-panel p-6 ${c.priority.includes('Legal') ? 'toxic' : ''}`}>
                                         <div className="flex justify-between items-start">
-                                            <div className="flex-1">
-                                                <div className="flex items-center gap-3 mb-3">
-                                                    {['Legal Threat', 'Legal Action Initiated', 'Trustpilot Risk'].includes(c.priority) && <Icon path={paths.shield} className="w-3.5 h-3.5 text-[#e0115f]" />}
-                                                    <span className={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 border ${c.priority.includes('Legal') ? 'border-[#e0115f] text-[#e0115f]' : 'border-white/10 text-gray-500'}`}>{c.priority}</span>
+                                            <div>
+                                                <div className="flex items-center gap-3 mb-2">
+                                                    <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 border border-white/10 text-gray-500">{c.priority}</span>
                                                     <span className="text-[10px] font-mono text-gray-700">{c.waitingSince}</span>
-                                                    {c.edd && <span className="text-[9px] font-mono text-[#00A651]/70 px-2 py-0.5 border border-[#00A651]/30">EXPECTED: {c.edd}</span>}
                                                 </div>
-                                                <h3 className="text-2xl text-white font-serif italic mb-1">{c.name}</h3>
-                                                <div className="text-[11px] font-mono text-[#C5A059] uppercase tracking-widest">{c.caseNumber} // {c.type}</div>
-                                                {c.context && <p className="text-sm text-gray-400 font-serif italic mt-4 border-l border-white/5 pl-6 max-w-xl leading-relaxed">"{c.context}"</p>}
+                                                <h3 className="text-2xl text-white font-serif italic">{c.name}</h3>
+                                                <p className="text-[10px] font-mono text-[#C5A059] mt-1">{c.caseNumber} // {c.type}</p>
+                                                {c.context && <p className="text-sm text-gray-400 italic mt-4 border-l border-white/5 pl-4">"{c.context}"</p>}
                                             </div>
                                             <div className="flex flex-col items-end gap-6">
-                                                <div className="text-2xl text-[#00A651] font-mono font-bold tracking-tight">{formatEUR(c.amount)}</div>
+                                                <div className="text-2xl text-[#00A651] font-mono font-bold">{formatEUR(c.amount)}</div>
                                                 <div className="flex gap-3">
-                                                    <MagneticButton variant="icon" onClick={() => { setEditingId(c.id); setEditFormData({...c}); }}><Icon path={paths.edit} className="w-4 h-4"/></MagneticButton>
-                                                    <MagneticButton variant="icon" onClick={() => addCall(c.id)}>
-                                                        <div className="relative"><Icon path={paths.phone} className="w-4 h-4"/>{c.calls > 0 && <span className="absolute -top-1.5 -right-1.5 bg-[#e0115f] text-white text-[8px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-lg">{c.calls}</span>}</div>
-                                                    </MagneticButton>
-                                                    <MagneticButton variant="icon" onClick={() => handleDelete(c.id)}><Icon path={paths.trash} className="w-4 h-4"/></MagneticButton>
+                                                    <MagneticButton variant="icon" onClick={() => setEditingId(c.id)}><Icon path={paths.edit} className="w-4 h-4"/></MagneticButton>
+                                                    <MagneticButton variant="icon" onClick={() => setCases(cases.filter(x => x.id !== c.id))}><Icon path={paths.trash} className="w-4 h-4"/></MagneticButton>
                                                 </div>
                                             </div>
                                         </div>
@@ -587,38 +377,18 @@
 
                         <div className="space-y-8">
                             <div className="sapphire-panel p-8">
-                                <h4 className="text-[11px] font-bold text-[#C5A059] uppercase tracking-[.3em] mb-5 flex items-center gap-3"><div className="w-1.5 h-1.5 bg-[#C5A059] rounded-full shadow-[0_0_8px_var(--cx-gold)]" /> Executive Briefing</h4>
-                                <div className="bg-black/40 border border-white/5 p-5 h-72 overflow-y-auto mb-5 font-mono text-[10px] text-gray-400 whitespace-pre-wrap leading-loose">{genBrief()}</div>
-                                <MagneticButton variant="secondary" className="w-full py-3" onClick={() => { navigator.clipboard.writeText(genBrief()) }}><Icon path={paths.copy} className="w-4 h-4 mr-2" /> Text Kopieren</MagneticButton>
+                                <h4 className="text-[10px] font-bold text-[#C5A059] uppercase tracking-widest mb-4">Executive Briefing</h4>
+                                <div className="bg-black/40 border border-white/5 p-4 h-64 overflow-y-auto mb-4 font-mono text-[10px] text-gray-400 whitespace-pre-wrap">{genBrief()}</div>
+                                <MagneticButton variant="secondary" className="w-full py-3" onClick={() => navigator.clipboard.writeText(genBrief())}>Copy Text</MagneticButton>
                             </div>
-                            <div className="flex gap-3">
-                                <MagneticButton variant="gold" className="flex-1 py-4" onClick={() => {
-                                    const csv = "Ref,Name,Amt,Prio,Type,Context,Since,EDD,Calls\n" + cases.map(c => `${c.caseNumber},"${c.name}",${c.amount},${c.priority},${c.type},"${c.context}",${c.waitingSince},${c.edd||''},${c.calls||0}`).join("\n");
-                                    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `CX_Ledger_Final.csv`; a.click();
-                                }}>Export Ledger</MagneticButton>
-                                <MagneticButton variant="secondary" className="px-5 py-4" onClick={() => fileInputRef.current.click()}><Icon path={paths.upload} className="w-5 h-5" /></MagneticButton>
-                                <input type="file" ref={fileInputRef} className="hidden" accept=".csv" onChange={(e) => {
-                                    const file = e.target.files[0];
-                                    const reader = new FileReader();
-                                    reader.onload = (ev) => {
-                                        const lines = ev.target.result.split('\n').slice(1);
-                                        const imported = lines.filter(l => l.trim()).map(line => {
-                                            const parts = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-                                            return { id: Math.random().toString(), caseNumber: parts[0], name: parts[1]?.replace(/"/g,''), amount: parts[2], priority: parts[3], type: parts[4], context: parts[5]?.replace(/"/g,''), waitingSince: parts[6], edd: parts[7], calls: parseInt(parts[8]||'0') };
-                                        });
-                                        setCases([...imported, ...cases]);
-                                    };
-                                    reader.readAsText(file);
-                                }} />
-                            </div>
-                            <div className="sapphire-panel p-8 opacity-60 hover:opacity-100 transition-opacity">
-                                <h4 className="text-[10px] font-mono text-gray-600 uppercase mb-6 border-b border-white/5 pb-2 tracking-widest">Rules of Engagement</h4>
-                                <ul className="space-y-4 text-[11px] text-gray-500 font-mono italic">
-                                    <li className="flex gap-4"><span className="text-[#e0115f] font-bold">✕</span> Keine technischen Erklärungen.</li>
-                                    <li className="flex gap-4"><span className="text-[#e0115f] font-bold">✕</span> Keine Defensivität.</li>
-                                    <li className="flex gap-4"><span className="text-[#00A651] font-bold">01</span> Emotion validieren.</li>
-                                    <li className="flex gap-4"><span className="text-[#00A651] font-bold">02</span> Grenze ziehen.</li>
-                                    <li className="flex gap-4"><span className="text-[#C5A059] font-bold">03</span> Ich bin das Medium.</li>
+                            <div className="sapphire-panel p-8 opacity-60">
+                                <h4 className="text-[10px] font-mono text-gray-500 uppercase mb-4 border-b border-white/5 pb-2">Rules of Engagement</h4>
+                                <ul className="space-y-3 text-[11px] text-gray-500 italic">
+                                    <li>✕ Keine technischen Erklärungen.</li>
+                                    <li>✕ Keine Defensivität.</li>
+                                    <li>01 Emotion validieren.</li>
+                                    <li>02 Grenze ziehen.</li>
+                                    <li>03 Ich bin das Medium.</li>
                                 </ul>
                             </div>
                         </div>
@@ -626,44 +396,13 @@
 
                     {/* OVERLAYS */}
                     <div className={`engraving-overlay ${isChaos ? 'visible' : ''}`}><p className="engraved-text">{CYBER_QUOTE}</p></div>
-
-                    {editingId && (
-                        <div className="fixed inset-0 z-[10000] bg-black/95 backdrop-blur-lg flex items-center justify-center p-6">
-                            <div className="sapphire-panel p-10 w-full max-w-2xl border border-[#C5A059]/30 relative shadow-[0_0_60px_rgba(0,0,0,1)]">
-                                <h2 className="text-white font-serif text-2xl mb-8 italic">/// Case File Refinement</h2>
-                                <div className="grid grid-cols-2 gap-6 mb-8">
-                                    <div className="flex flex-col gap-1.5"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Name</label><input className="bg-black border border-white/10 p-2.5 text-white text-sm font-serif outline-none" value={editFormData.name} onChange={e => setEditFormData({...editFormData, name: e.target.value})} /></div>
-                                    <div className="flex flex-col gap-1.5"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Betrag</label><input className="bg-black border border-white/10 p-2.5 text-[#00A651] text-sm font-mono outline-none" value={editFormData.amount} onChange={e => setEditFormData({...editFormData, amount: e.target.value})} /></div>
-                                    <div className="flex flex-col gap-1.5"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Prio</label><select className="bg-black border border-white/10 p-2.5 text-white text-sm outline-none" value={editFormData.priority} onChange={e => setEditFormData({...editFormData, priority: e.target.value})}><option>Uneasy</option><option>Pressing</option><option>Trustpilot Risk</option><option>Legal Threat</option><option>Legal Action Initiated</option></select></div>
-                                    <div className="flex flex-col gap-1.5"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Seit</label><input type="date" className="bg-black border border-white/10 p-2.5 text-white text-sm font-mono outline-none" value={editFormData.waitingSince} onChange={e => setEditFormData({...editFormData, waitingSince: e.target.value})} /></div>
-                                    <div className="col-span-2 flex flex-col gap-1.5"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Kontext Korrektur</label><input className="bg-black border border-white/10 p-2.5 text-white text-sm font-serif italic outline-none" value={editFormData.context} onChange={e => setEditFormData({...editFormData, context: e.target.value})} /></div>
-                                </div>
-                                <div className="flex justify-end gap-4">
-                                    <MagneticButton variant="secondary" onClick={() => setEditingId(null)} className="px-6 py-2.5">Abbrechen</MagneticButton>
-                                    <MagneticButton variant="gold" onClick={() => { setCases(cases.map(c => c.id === editingId ? editFormData : c)); setEditingId(null); }} className="px-8 py-2.5">Refinement Bestätigen</MagneticButton>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
+                    
                     {showMindfulness && (
-                        <div className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex items-center justify-center" onClick={() => setShowMindfulness(false)}>
-                            <div className="text-center p-12 border border-[#00A651]/20 rounded-full w-[450px] h-[450px] flex flex-col items-center justify-center relative" onClick={e => e.stopPropagation()}>
-                                <div className="absolute inset-0 bg-[#00A651]/5 rounded-full animate-pulse" />
-                                <h2 className="text-4xl font-lux text-white mb-6 italic relative z-10">Decompress</h2>
-                                <p className="text-gray-400 font-mono text-[11px] relative z-10 mb-8 max-w-xs mx-auto leading-relaxed">"Die schlechte Nachricht gehört der Firma.<br/>Die Übermittlung gehört mir."</p>
-                                <MagneticButton onClick={() => setShowMindfulness(false)} variant="primary" className="px-8 py-3 rounded-full relative z-10">Resume Protocol</MagneticButton>
-                            </div>
-                        </div>
-                    )}
-
-                    {showSecret && (
-                        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-red-900/90 backdrop-blur-lg" onClick={() => setShowSecret(false)}>
-                            <div className="bg-black border-2 border-red-600 p-8 max-w-md text-center shadow-[0_0_100px_rgba(255,0,0,0.5)]">
-                                <Icon path={paths.lock} className="w-12 h-12 text-red-500 mx-auto mb-5" />
-                                <h2 className="text-2xl font-bold text-red-500 uppercase tracking-widest mb-4">Top Secret Clearance</h2>
-                                <p className="text-gray-300 mb-6 font-mono text-sm">"Manners maketh man." - Galahad</p>
-                                <button onClick={() => setShowSecret(false)} className="bg-red-600 text-black font-bold uppercase py-2 px-6 hover:bg-red-500">Close Dossier</button>
+                        <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center backdrop-blur-xl" onClick={() => setShowMindfulness(false)}>
+                            <div className="text-center p-12 border border-[#00A651]/20 rounded-full w-[450px] h-[450px] flex flex-col items-center justify-center">
+                                <h2 className="text-4xl font-serif text-white mb-6 italic">Decompress</h2>
+                                <p className="text-gray-400 font-mono text-[11px] mb-8">"Die schlechte Nachricht gehört der Firma.<br/>Die Übermittlung gehört mir."</p>
+                                <MagneticButton onClick={() => setShowMindfulness(false)} variant="primary" className="px-8 py-3 rounded-full">Resume</MagneticButton>
                             </div>
                         </div>
                     )}
