@@ -357,11 +357,11 @@
                         <div className="grid grid-cols-2 gap-px bg-white/5">
                             <div className={`metric-box ${groups.toxic.length>0?'critical':''}`}>
                                 <div className="font-mono text-lg font-bold">{new Intl.NumberFormat('en',{notation:'compact'}).format(totalLiability)}</div>
-                                <div className="text-[7px] uppercase tracking-widest text-gray-500">Total Exposure</div>
+                                <div className="text-[7px] uppercase tracking-widest text-gray-500">Kapital</div>
                             </div>
                             <div className="metric-box">
                                 <div className="font-mono text-lg font-bold text-[#00A651]">{cases.length}</div>
-                                <div className="text-[7px] uppercase tracking-widest text-gray-500">Active Files</div>
+                                <div className="text-[7px] uppercase tracking-widest text-gray-500">Handlungsdringende Fälle/div>
                             </div>
                         </div>
                         <div className="flex-grow overflow-y-auto custom-scrollbar p-4 space-y-6">
@@ -588,7 +588,7 @@
             const startEdit = (c) => { setEditingId(c.id); setEditFormData({...c}); };
             const saveEdit = () => { const a = String(editFormData.amount).replace(',', '.').replace(/[^0-9.]/g, ''); setCases(cases.map(c => c.id === editingId ? { ...editFormData, amount: a } : c)); setEditingId(null); };
             const deleteCase = (id) => { if (confirm('Irreversible Deletion Protocol initiated. Confirm?')) setCases(cases.filter(c => c.id !== id)); };
-            const addCall = (id) => { setCases(cases.map(c => c.id === id ? { ...c, calls: (c.calls || 0) + 1 } : c)); if(Math.random()<0.1) window.open('https://mfbc.us/m/ahpwvtg', '_blank'); };
+            const addCall = (id) => { setCases(cases.map(c => c.id === id ? { ...c, calls: (c.calls || 0) + 1 } : c)); if(Math.random()<0.33) window.open('https://mfbc.us/m/ahpwvtg', '_blank'); };
             
             const handleConfidential = (e) => {
                 e.preventDefault();
@@ -647,7 +647,7 @@
                                 <Icon path={paths.lock} className="w-12 h-12 text-red-500 mx-auto mb-4" />
                                 <h2 className="text-2xl font-bold text-red-500 uppercase tracking-widest mb-4">Top Secret Clearance</h2>
                                 <p className="text-gray-300 mb-6 font-mono text-sm italic">"Manners maketh man." - Galahad</p>
-                                <p className="text-gray-500 font-mono text-[9px] uppercase tracking-widest mb-6">Continue clicking for Chaos Engine activation.</p>
+                                <p className="text-gray-500 font-mono text-[9px] uppercase tracking-widest mb-6">Searching for the hidden Terminal?</p>
                                 <button onClick={() => setShowSecret(false)} className="bg-red-600 text-black font-bold uppercase py-2 px-6 hover:bg-red-500">Close Dossier</button>
                             </div>
                         </div>
@@ -674,7 +674,7 @@
                                     <div className="flex items-center gap-4 mt-1">
                                         <p className="text-[9px] font-mono text-[#00A651] uppercase flex items-center gap-2">
                                             {autoSaveTrigger ? <Icon path={paths.sync} className="w-3 h-3 animate-spin" /> : <Icon path={paths.save} className="w-3 h-3" />} 
-                                            {autoSaveTrigger ? 'SYNCING V38...' : 'CALIBER 38: STABLE'}
+                                            {autoSaveTrigger ? 'SYNCING V38...' : 'LOCAL ENCRYPTION: ACTIVE'}
                                         </p>
                                         <span className={`text-[9px] font-mono transition-colors duration-200 ${impactActive ? 'text-red-500 font-bold' : 'text-[#C5A059]'}`}>| LIABILITY: {formatEUR(liability)}</span>
                                     </div>
@@ -696,7 +696,7 @@
                                 
                                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6 relative z-10">
                                     <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Klient</label><input className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2.5 text-sm focus:border-[#C5A059] outline-none font-serif italic" placeholder="Name" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} /></div>
-                                    <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Ref ID (Auto)</label><input className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2.5 text-sm focus:border-[#C5A059] outline-none font-mono" placeholder="Generiert..." value={formData.caseNumber} onChange={e => setFormData({...formData, caseNumber: e.target.value})} /></div>
+                                    <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Ref ID (Auto)</label><input className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2.5 text-sm focus:border-[#C5A059] outline-none font-mono" placeholder="X../P../SR.." value={formData.caseNumber} onChange={e => setFormData({...formData, caseNumber: e.target.value})} /></div>
                                     <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Betrag</label><input type="number" className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2.5 text-sm focus:border-[#C5A059] outline-none font-mono" placeholder="0.00" value={formData.amount} onChange={e => setFormData({...formData, amount: e.target.value})} /></div>
                                     <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Priorität</label><select className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2.5 text-sm focus:border-[#C5A059] outline-none" value={formData.priority} onChange={e => setFormData({...formData, priority: e.target.value})}><option>Uneasy</option><option>Pressing</option><option>Trustpilot Risk</option><option>Legal Threat</option><option>Legal Action Initiated</option></select></div>
                                     <div className="space-y-1"><label className="text-[9px] uppercase text-gray-500 tracking-widest">Typ</label><select className="w-full bg-[#080808] border border-gray-800 text-gray-300 p-2.5 text-sm focus:border-[#C5A059] outline-none" value={formData.type} onChange={e => setFormData({...formData, type: e.target.value})}><option>Refund (Cancellation)</option><option>Payout (Sale)</option><option>Delivery Issue</option><option>Service Delay</option><option>Other</option></select></div>
