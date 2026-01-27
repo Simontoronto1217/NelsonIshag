@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHRONEXT | Escalation Cockpit [Caliber v43.1: Asset Calibration]</title>
+    <title>CHRONEXT | Escalation Cockpit [Caliber v44: Strategic Executive Overhaul]</title>
     
     <!-- 
-    /// GUARDIAN-ARCHITECT REGISTRY & PERSISTENCE PROTOCOL v43.1 ///
+    /// GUARDIAN-ARCHITECT REGISTRY & PERSISTENCE PROTOCOL v44.0 ///
     
     [SYSTEM STATUS: OPERATIONAL]
     [INTEGRITY: 100%]
-    [LAST UPDATE: FIXED RESOURCE ADDRESSING & TOURBILLON TRANSPARENCY]
+    [LAST UPDATE: EXECUTIVE BRIEFING MATRIX & DIAL ALIGNMENT]
     
     [COMPONENT INVENTORY]
     - [x] Core: Unified Escalation Management (CRUD v42)
@@ -22,7 +22,7 @@
     
     [HIDDEN LOGIC / EASTER EGGS]
     - [x] Konami Code (↑↑↓↓←→←→ba) -> Executive CFO Protocol (Parallax Mode)
-    - [x] Confidential Click (Header) -> 5x: Secret Dossier | 10x: Chaos Engine
+    - [x] Confidential Click (Suffix) -> 5x: Secret Dossier | 10x: Chaos Engine
     - [x] Chronos Complication -> Trigger: Watch Icon Click
     -->
 
@@ -52,15 +52,8 @@
             --ease-impact: cubic-bezier(0.36, 0.07, 0.19, 0.97);
             --ease-gravity: cubic-bezier(0.45, 0.05, 0.55, 0.95);
 
-            /* --- ASSET CONFIGURATION (CSS) --- 
-               ANLEITUNG FÜR BILDTAUSCH:
-               1. Nutzen Sie IMMER den "Direct Link" (Rechtsklick auf Bild -> "Bildadresse kopieren").
-               2. Der Link muss auf .jpg, .png oder .webp enden.
-               3. KEINE Links zu HTML-Seiten (z.B. imgur.com/xyz), sondern (i.imgur.com/xyz.jpg).
-            */
-            
-            /* HINTERGRUNDBILD (Uhrwerk Textur) */
-            --tex-movement: url('https://i.imgur.com/CGhIG1S.png?cx=20&cy=10');
+            /* --- ASSETS --- */
+            --tex-movement: url('https://images.unsplash.com/photo-1523170335258-f5ed11844a49?q=80&w=1600&auto=format&fit=crop');
         }
 
         body { 
@@ -121,7 +114,6 @@
         .tourbillon-visual { 
             animation: tourbillon-spin 60s linear infinite; 
             filter: drop-shadow(0 0 20px rgba(0,0,0,0.8)) sepia(0.8) hue-rotate(10deg); 
-            /* WICHTIG: Das Bild muss transparent sein (PNG), sonst sieht es aus wie ein rotierendes Blatt Papier */
         }
         @keyframes tourbillon-spin { to { transform: rotate(360deg); } }
 
@@ -141,7 +133,13 @@
         .card-liquid { border-color: var(--cx-green); background: linear-gradient(135deg, rgba(10,30,15,0.95), rgba(15,15,15,0.98)); }
 
         .chronos-overlay { position: fixed; inset: 0; z-index: 20000; background: rgba(0,0,0,0.98); display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
-        .complication-dial { width: 340px; height: 340px; border-radius: 50%; border: 4px solid #222; position: relative; box-shadow: 0 0 120px rgba(0,0,0,1); background: #080808; overflow: hidden; }
+        .complication-dial { 
+            width: 340px; height: 340px; 
+            border-radius: 50%; border: 4px solid #222; 
+            position: relative; 
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.8), 0 0 120px rgba(0,0,0,1); 
+            background: #080808; overflow: hidden; 
+        }
         .luxury-hand { position: absolute; bottom: 50%; left: 50%; width: 10px; height: 140px; background: linear-gradient(90deg, #7a5e25 40%, var(--cx-gold) 50%, #fff 55%, var(--cx-gold) 60%); transform-origin: bottom center; z-index: 50; box-shadow: 0 0 15px rgba(0,0,0,0.8); clip-path: polygon(50% 0, 100% 85%, 50% 100%, 0 85%); pointer-events: none; }
         
         .engraving-overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 100000; background: radial-gradient(circle, rgba(10,10,10,0.99) 0%, rgba(0,0,0,1) 100%); opacity: 0; pointer-events: none; transition: opacity 2s ease; }
@@ -175,18 +173,16 @@
         };
 
         // --- ASSET CONFIGURATION (JAVASCRIPT) ---
-        // Das hier sind die Zifferblätter für die "Chronos Complication" (Das Uhren-Minispiel)
+        // Enhanced Dial List with Strict Alignment Styling
         const DIALS = [
             'https://i.imgur.com/HgqXEpk.jpg', 
-            'https://i.imgur.com/8msK9py.jpegcx=200&cy=100', 
-            'https://i.imgur.com/KtnUu7E.jpgcx=200&cy=100', 
+            'https://i.imgur.com/8msK9py.jpg', 
+            'https://i.imgur.com/KtnUu7E.jpg', 
             'https://i.imgur.com/yrXRkTl.jpg', 
             'https://i.imgur.com/Mf2EQDV.jpg'
         ];
 
         // DAS TOURBILLON (Hintergrund-Animation im Presentation Mode)
-        // WICHTIG: Muss eine transparente PNG sein! 
-        // Wenn Sie dies ändern, nutzen Sie Direct Links (Rechtsklick auf Bild -> Link kopieren).
         const TOURBILLON_URL = "https://i.imgur.com/AQUfGf4.png";
 
         const QUOTES = [
@@ -268,7 +264,14 @@
                     <div className="font-mono text-[9px] text-[#C5A059] tracking-[.3em] uppercase mb-10 opacity-50">Calibration Protocol</div>
                     <div className="complication-dial" ref={center} onMouseDown={handleDown} style={{cursor: dragging.current ? 'grabbing' : 'grab'}}>
                         {DIALS.map((src, i) => (
-                            <div key={i} className="absolute inset-0 transition-opacity duration-500" style={{opacity: i === dialIdx ? 0.9 : 0, backgroundImage: `url(${src})`, backgroundSize: 'cover'}} />
+                            <div key={i} className="absolute inset-0 transition-opacity duration-500" 
+                                 style={{
+                                     opacity: i === dialIdx ? 0.9 : 0, 
+                                     backgroundImage: `url(${src})`, 
+                                     backgroundSize: 'cover',
+                                     backgroundPosition: 'center center',
+                                     transform: 'scale(1.05)' // Slight zoom to avoid gaps
+                                 }} />
                         ))}
                         <div className="luxury-hand" style={{transform: `rotate(${rotation}deg)`}} />
                         <div className="absolute top-1/2 left-1/2 w-4 h-4 bg-[#C5A059] rounded-full -translate-x-1/2 -translate-y-1/2 shadow-lg z-[60]" />
@@ -609,11 +612,47 @@
             };
 
             const genBrief = () => {
-                const p = cases.filter(c => ['Trustpilot Risk', 'Legal Threat', 'Legal Action Initiated'].includes(c.priority));
-                let t = `Betreff: Eskalations-Report v42 [${new Date().toLocaleDateString('de-DE')}]\n\nHi,\n\nbitte um Prio-Prüfung:\n\n`;
-                if (p.length === 0) t += "(Alles ruhig)\n\n";
-                p.forEach((c, i) => t += `${i + 1}. [${c.priority}] ${c.name} (${c.caseNumber}) | ${formatEUR(c.amount)}\n   - ${c.type}\n   - ${c.context}\n\n`);
-                return t + `Gesamt-Exposure: ${formatEUR(liability)}\nVG`;
+                // CLUSTER 1: QUICK WINS (Damage Control)
+                // Logic: Amount < 4000 AND (Trustpilot Risk OR Pressing OR Uneasy)
+                const quickWins = cases.filter(c => {
+                    const amt = parseFloat(c.amount) || 0;
+                    return amt < 4000 && ['Trustpilot Risk', 'Pressing', 'Uneasy'].includes(c.priority);
+                }).sort((a,b) => (parseFloat(b.amount)||0) - (parseFloat(a.amount)||0));
+
+                // CLUSTER 2: TOXIC / HIGH PRIORITY
+                const toxic = cases.filter(c => {
+                    const amt = parseFloat(c.amount) || 0;
+                    return !quickWins.includes(c) && (amt >= 4000 || ['Legal Threat', 'Legal Action Initiated'].includes(c.priority));
+                }).sort((a,b) => (parseFloat(b.amount)||0) - (parseFloat(a.amount)||0));
+
+                // CLUSTER 3: REST (Strategic Monitoring)
+                const strategic = cases.filter(c => !quickWins.includes(c) && !toxic.includes(c));
+
+                let t = `Betreff: Eskalations-Matrix v44 [${new Date().toLocaleDateString('de-DE')}]\n\n`;
+                t += `Hi,\n\nhier ist die priorisierte Übersicht zur Risikominimierung.\n\n`;
+
+                if (quickWins.length > 0) {
+                    t += `⚡ QUICK WINS (Damage Control < 4k)\n`;
+                    t += `====================================\n`;
+                    quickWins.forEach((c, i) => t += `[ ] ${formatEUR(c.amount)} | ${c.name} (${c.priority}) -> ${c.context}\n`);
+                    t += `\n`;
+                }
+
+                if (toxic.length > 0) {
+                    t += `⚠️ TOXIC / LEGAL (High Exposure)\n`;
+                    t += `====================================\n`;
+                    toxic.forEach((c, i) => t += `[!] ${formatEUR(c.amount)} | ${c.name} [${c.priority}] -> ${c.caseNumber}\n`);
+                    t += `\n`;
+                }
+
+                if (strategic.length > 0) {
+                    t += `👁️ STRATEGIC MONITORING\n`;
+                    t += `------------------------------------\n`;
+                    strategic.forEach((c, i) => t += `- ${c.name} (${c.caseNumber})\n`);
+                    t += `\n`;
+                }
+
+                return t + `\nGesamt-Exposure: ${formatEUR(liability)}\nVG`;
             };
 
             const sorted = useMemo(() => [...cases].sort((a,b) => {
@@ -655,7 +694,8 @@
                                 </div>
                                 <div className="relative">
                                     <h1 ref={logoRef} className="text-xl text-white font-serif tracking-wider flex items-baseline select-none relative z-20">
-                                        CHRONEXT <span className="text-[9px] font-sans text-gray-500 tracking-[0.3em] ml-3 hover:text-white cursor-pointer transition-colors" onClick={handleConfidential}>v42.    confidential</span>
+                                        <a href="https://www.chronext.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#C5A059] transition-colors mr-2">CHRONEXT</a>
+                                        <span className="text-[9px] font-sans text-gray-500 tracking-[0.3em] hover:text-white cursor-pointer transition-colors" onClick={handleConfidential}>v42.    confidential</span>
                                     </h1>
                                     <div className="flex items-center gap-4 mt-1">
                                         <p className="text-[9px] font-mono text-[#00A651] uppercase flex items-center gap-2">
